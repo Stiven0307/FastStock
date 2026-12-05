@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block titulo %}Menú y recetas{% endblock %}
+{% block encabezado %}Menú y recetas{% endblock %}
+{% block subtitulo %}
+  {% if puede('administrador') %}Costo de producción calculado con el costo vigente de cada ingrediente{% else %}Productos del menú y lo que lleva cada uno{% endif %}
+{% endblock %}
+{% block acciones %}
+  {% if puede('administrador') %}
+    <a class="btn btn-primary" href="{{ url_for('productos.nuevo') }}"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenido %}
+<div class="tabla-contenedor">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Producto</th><th>Receta</th><th class="num">Precio</th>
+        {% if puede('administrador') %}<th class="num">Costo</th><th class="num">Margen</th>{% endif %}
+        <th class="num">Se pueden hacer</th>
+        {% if puede('administrador') %}<th></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in productos %}
+      <tr>
+        <td>
+          <div class="fw-bold">{{ p.nombre }}</div>
+          <div class="small text-secondary">{{ p.descripcion or '' }}</div>
+        </td>
+        <td class="small">
+          {% for r in recetas.get(p.id_producto, []) %}
+            <span class="badge-suave {{ 'badge-bajo' if r.eliminado else 'badge-gris' }} d-inline-block mb-1"
+                  {% if r.eliminado %}title="Este ingrediente fue eliminado: el producto no se puede vender"{% endif %}>
+              {% if r.eliminado %}<i class="bi bi-exclamation-triangle"></i>{% endif %}
+              {{ r.nombre }} · {{ r.cantidad_requerida | cantidad }} {{ r.unidad_medida }}
+            </span>
+          {% else %}
+            <span class="badge-suave badge-bajo">Sin receta</span>
+          {% endfor %}
+        </td>
+        <td class="num fw-semibold">{{ p.precio_venta | pesos }}</td>
+        {% if puede('administrador') %}
+          <td class="num">{{ p.costo_produccion | pesos }}</td>
+          <td class="num">
+            <div class="fw-semibold {{ 'text-danger' if p.margen < 0 }}">{{ p.margen | pesos }}</div>
+            <div class="small text-secondary">{{ p.margen_pct }} %</div>
+          </td>
+        {% endif %}
+        <td class="num {{ 'text-danger fw-bold' if p.unidades_posibles < 5 }}">{{ p.unidades_posibles | int }}</td>
+        {% if puede('administrador') %}
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-light border" title="Editar producto y receta" href="{{ url_for('productos.editar', id_producto=p.id_producto) }}"><i class="bi bi-pencil"></i></a>
+            {% if recetas.get(p.id_producto) %}
+              <form class="d-inline" method="post" action="{{ url_for('productos.eliminar_receta', id_producto=p.id_producto) }}"
+                    data-confirmar="¿Eliminar la receta de {{ p.nombre }}? El producto no se podrá vender hasta que tenga una nueva.">
+                <button class="btn btn-sm btn-light border text-danger" title="Eliminar receta"><i class="bi bi-trash"></i></button>
+              </form>
+            {% endif %}
+          </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

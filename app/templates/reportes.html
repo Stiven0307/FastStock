@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block encabezado %}Reportes{% endblock %}
+{% block subtitulo %}Ventas del {{ desde | fecha_hora }} al {{ hasta | fecha_hora }}{% endblock %}
+{% block acciones %}
+  <form class="d-flex gap-2 align-items-center flex-wrap" method="get">
+    <input class="form-control" type="date" name="desde" value="{{ desde.isoformat() }}" aria-label="Desde">
+    <input class="form-control" type="date" name="hasta" value="{{ hasta.isoformat() }}" aria-label="Hasta">
+    <button class="btn btn-outline-primary">Aplicar</button>
+  </form>
+{% endblock %}
+
+{% block contenido %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="kpi">
+    <span class="kpi-icono"><i class="bi bi-cash-stack"></i></span>
+    <div class="kpi-etiqueta">Ventas en el rango</div>
+    <div class="kpi-valor">{{ total_rango | pesos }}</div>
+    <div class="kpi-nota">{{ ventas_rango }} transacciones</div>
+  </div></div>
+  <div class="col-sm-6 col-xl-3"><div class="kpi">
+    <span class="kpi-icono"><i class="bi bi-receipt"></i></span>
+    <div class="kpi-etiqueta">Ticket promedio</div>
+    <div class="kpi-valor">{{ ((total_rango / ventas_rango) if ventas_rango else 0) | pesos }}</div>
+    <div class="kpi-nota">por venta</div>
+  </div></div>
+  <div class="col-sm-6 col-xl-3"><div class="kpi">
+    <span class="kpi-icono"><i class="bi bi-trophy"></i></span>
+    <div class="kpi-etiqueta">Más vendido</div>
+    <div class="kpi-valor" style="font-size: 1.2rem;">{{ por_producto[0].producto if por_producto else '—' }}</div>
+    <div class="kpi-nota">{{ (por_producto[0].unidades | int) ~ ' unidades' if por_producto else 'sin ventas' }}</div>
+  </div></div>
+  <div class="col-sm-6 col-xl-3"><div class="kpi">
+    <span class="kpi-icono"><i class="bi bi-box-seam"></i></span>
+    <div class="kpi-etiqueta">Valor del inventario</div>
+    <div class="kpi-valor">{{ valor_total | pesos }}</div>
+    <div class="kpi-nota">a costo vigente</div>
+  </div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-titulo"><i class="bi bi-bar-chart"></i> Ventas por día</div>
+      {% if por_dia %}<canvas id="grafica-dias" height="130"></canvas>
+      {% else %}<p class="text-secondary">No hay ventas en el rango.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-titulo"><i class="bi bi-trophy"></i> Productos más vendidos</div>
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Producto</th><th class="num">Unid.</th><th class="num">Ingresos</th></tr></thead>
+        <tbody>
+        {% for p in por_producto %}
+          <tr><td>{{ p.producto }}</td><td class="num fw-semibold">{{ p.unidades | int }}</td><td class="num">{{ p.ingresos | pesos }}</td></tr>
+        {% else %}
+          <tr><td colspan="3" class="text-secondary">Sin ventas.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="tarjeta">
+      <div class="tarjeta-titulo"><i class="bi bi-box-seam"></i> Valor del inventario por ingrediente</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Ingrediente</th><th class="num">Stock</th><th class="num">Valor</th></tr></thead>
+          <tbody>
+          {% for i in inventario %}
+            <tr><td>{{ i.nombre }}</td><td class="num">{{ i.stock_actual | cantidad }} {{ i.unidad_medida }}</td><td class="num">{{ i.valor | pesos }}</td></tr>
+          {% endfor %}
+          </tbody>
+          <tfoot><tr><td colspan="2" class="fw-bold">Total</td><td class="num fw-bold">{{ valor_total | pesos }}</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if por_dia %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const datos = {{ grafica | tojson }};
+  new Chart(document.getElementById("grafica-dias"), {
+    type: "bar",
+    data: {
+      labels: datos.dias,
+      datasets: [{ label: "Ventas", data: datos.totales, backgroundColor: "#e8590c", borderRadius: 6, maxBarThickness: 48 }],
+    },
+    options: {
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => "$" + Math.round(c.parsed.y).toLocaleString("es-CO") } },
+      },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: (v) => "$" + Number(v).toLocaleString("es-CO") } },
+        x: { grid: { display: false } },
+      },
+    },
+  });
+</script>
+{% endif %}
+{% endblock %}

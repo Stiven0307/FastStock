@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}{{ proveedor.nombre if proveedor else 'Nuevo proveedor' }}{% endblock %}
+{% block encabezado %}{{ 'Editar proveedor' if proveedor else 'Nuevo proveedor' }}{% endblock %}
+{% block subtitulo %}Solo se le podrán comprar los ingredientes que marques.{% endblock %}
+
+{% block contenido %}
+<form class="tarjeta" method="post" style="max-width: 760px;">
+  <div class="mb-3">
+    <label class="form-label fw-semibold">Nombre</label>
+    <input class="form-control" name="nombre" maxlength="100" required value="{{ proveedor.nombre if proveedor }}">
+  </div>
+  <div class="row g-3">
+    <div class="col-md-5">
+      <label class="form-label fw-semibold">Teléfono</label>
+      <input class="form-control" name="telefono" maxlength="20" value="{{ proveedor.telefono or '' if proveedor }}">
+    </div>
+    <div class="col-md-7">
+      <label class="form-label fw-semibold">Correo</label>
+      <input class="form-control" name="correo" type="email" maxlength="120" value="{{ proveedor.correo or '' if proveedor }}">
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <label class="form-label fw-semibold">Ingredientes que vende</label>
+    <div class="row g-2">
+      {% for i in ingredientes %}
+        <div class="col-sm-6 col-md-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="ingredientes" value="{{ i.id_ingrediente }}"
+                   id="ing-{{ i.id_ingrediente }}" {{ 'checked' if i.id_ingrediente in seleccionados }}>
+            <label class="form-check-label" for="ing-{{ i.id_ingrediente }}">{{ i.nombre }}</label>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-4">
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-light border" href="{{ url_for('compras.proveedores') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

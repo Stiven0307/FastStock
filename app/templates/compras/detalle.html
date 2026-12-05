@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Compra #{{ compra.id_compra }}{% endblock %}
+{% block encabezado %}Compra #{{ compra.id_compra }}{% endblock %}
+{% block subtitulo %}{{ compra.proveedor }} · {{ compra.fecha_hora | fecha_hora }} · registró {{ compra.empleado }}{% endblock %}
+{% block acciones %}<a class="btn btn-light border" href="{{ url_for('compras.lista') }}"><i class="bi bi-arrow-left"></i> Compras</a>{% endblock %}
+
+{% block contenido %}
+<div class="tabla-contenedor" style="max-width: 860px;">
+  <table class="table align-middle">
+    <thead><tr><th>#</th><th>Ingrediente</th><th class="num">Cantidad</th><th class="num">Costo unit.</th><th class="num">Subtotal</th></tr></thead>
+    <tbody>
+    {% for r in renglones %}
+      <tr>
+        <td class="text-secondary">{{ r.id_detalle }}</td>
+        <td class="fw-semibold">{{ r.ingrediente }}</td>
+        <td class="num">{{ r.cantidad | cantidad }} {{ r.unidad_medida }}</td>
+        <td class="num">${{ r.costo_unitario | cantidad }}</td>
+        <td class="num">{{ r.subtotal | pesos }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="4" class="text-end fw-bold">Total</td><td class="num fw-bold fs-5">{{ compra.total | pesos }}</td></tr></tfoot>
+  </table>
+</div>
+{% endblock %}

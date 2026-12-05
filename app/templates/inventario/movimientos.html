@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Movimientos{% endblock %}
+{% block encabezado %}Movimientos de inventario{% endblock %}
+{% block subtitulo %}Historial de todo cambio de stock (últimos 300). No se puede editar ni borrar.{% endblock %}
+{% block acciones %}
+  <form class="d-flex gap-2 flex-wrap" method="get">
+    <select class="form-select" name="ingrediente" aria-label="Ingrediente">
+      <option value="">Todos los ingredientes</option>
+      {% for i in ingredientes %}
+        <option value="{{ i.id_ingrediente }}" {{ 'selected' if filtro_ingrediente == i.id_ingrediente }}>{{ i.nombre }}</option>
+      {% endfor %}
+    </select>
+    <select class="form-select" name="tipo" aria-label="Tipo">
+      <option value="">Todos los tipos</option>
+      {% for t in ['venta', 'compra', 'ajuste', 'merma'] %}
+        <option value="{{ t }}" {{ 'selected' if filtro_tipo == t }}>{{ t | capitalize }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline-primary">Filtrar</button>
+  </form>
+{% endblock %}
+
+{% block contenido %}
+<div class="tabla-contenedor">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Fecha</th><th>Ingrediente</th><th>Tipo</th><th class="num">Cantidad</th><th>Motivo</th><th>Responsable</th></tr></thead>
+    <tbody>
+    {% for m in movimientos %}
+      <tr>
+        <td class="text-nowrap">{{ m.fecha_hora | fecha_hora }}</td>
+        <td class="fw-semibold">{{ m.ingrediente }}</td>
+        <td>
+          {% set clase = {'venta': 'badge-marca', 'compra': 'badge-ok', 'merma': 'badge-bajo'}.get(m.tipo, 'badge-gris') %}
+          <span class="badge-suave {{ clase }}">{{ m.tipo }}</span>
+        </td>
+        <td class="num {{ 'mov-positivo' if m.cantidad > 0 else 'mov-negativo' }}">
+          {{ '+' if m.cantidad > 0 }}{{ m.cantidad | cantidad }} {{ m.unidad_medida }}
+        </td>
+        <td>
+          {% if m.id_venta %}<a href="{{ url_for('ventas.detalle', id_venta=m.id_venta) }}">{{ m.motivo }}</a>
+          {% elif m.id_compra %}<a href="{{ url_for('compras.detalle', id_compra=m.id_compra) }}">{{ m.motivo }}</a>
+          {% else %}{{ m.motivo or '' }}{% endif %}
+        </td>
+        <td>{{ m.empleado }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-secondary py-4">No hay movimientos con esos filtros.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

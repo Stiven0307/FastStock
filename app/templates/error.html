@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Error{% endblock %}
+{% macro cuerpo() %}
+  <div class="tarjeta text-center py-5" style="max-width: 640px; margin: 0 auto;">
+    <div class="display-5 text-marca mb-3"><i class="bi bi-database-exclamation"></i></div>
+    <h2 class="h4 fw-bold">{{ titulo }}</h2>
+    <p class="text-secondary mb-4">{{ detalle }}</p>
+    <a class="btn btn-primary" href="{{ url_for('panel.inicio') }}">Volver al inicio</a>
+  </div>
+{% endmacro %}
+{% block contenido %}{{ cuerpo() }}{% endblock %}
+{% block pagina %}<div class="login-fondo">{{ cuerpo() }}</div>{% endblock %}

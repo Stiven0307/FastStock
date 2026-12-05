@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block encabezado %}Hola, {{ usuario_actual.split(' ')[0] }}{% endblock %}
+{% block subtitulo %}Resumen de hoy · {{ nombre_rol }}{% endblock %}
+{% block acciones %}
+  {% if puede('administrador', 'cajero') %}
+    <a class="btn btn-primary btn-lg" href="{{ url_for('ventas.nueva') }}"><i class="bi bi-cart-plus me-1"></i> Nueva venta</a>
+  {% endif %}
+  {% if puede('auxiliar_inventario') %}
+    <a class="btn btn-primary" href="{{ url_for('compras.nueva') }}"><i class="bi bi-truck me-1"></i> Registrar compra</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenido %}
+<div class="row g-3 mb-4">
+  {% if ventas_hoy %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi">
+      <span class="kpi-icono"><i class="bi bi-cash-coin"></i></span>
+      <div class="kpi-etiqueta">Vendido hoy</div>
+      <div class="kpi-valor">{{ ventas_hoy.total | pesos }}</div>
+      <div class="kpi-nota">{{ ventas_hoy.cantidad }} venta{{ 's' if ventas_hoy.cantidad != 1 }}</div>
+    </div>
+  </div>
+  {% endif %}
+  {% if valor_inventario is defined %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi">
+      <span class="kpi-icono"><i class="bi bi-box-seam"></i></span>
+      <div class="kpi-etiqueta">Valor del inventario</div>
+      <div class="kpi-valor">{{ valor_inventario | pesos }}</div>
+      <div class="kpi-nota">{{ total_ingredientes }} ingredientes</div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi {{ 'kpi-peligro' if stock_bajo }}">
+      <span class="kpi-icono"><i class="bi bi-exclamation-triangle"></i></span>
+      <div class="kpi-etiqueta">Bajo stock mínimo</div>
+      <div class="kpi-valor">{{ stock_bajo | length }}</div>
+      <div class="kpi-nota">ingredientes por reabastecer</div>
+    </div>
+  </div>
+  {% if puede('administrador', 'auxiliar_inventario') %}
+  <div class="col-sm-6 col-xl-3">
+    <a class="text-decoration-none text-reset" href="{{ url_for('alertas.lista') }}">
+      <div class="kpi {{ 'kpi-peligro' if alertas_pendientes }}">
+        <span class="kpi-icono"><i class="bi bi-bell"></i></span>
+        <div class="kpi-etiqueta">Alertas pendientes</div>
+        <div class="kpi-valor">{{ alertas_pendientes }}</div>
+        <div class="kpi-nota">ver y atender <i class="bi bi-arrow-right"></i></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-titulo"><i class="bi bi-exclamation-triangle"></i> Ingredientes en stock mínimo</div>
+      {% if stock_bajo %}
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Ingrediente</th><th class="num">Stock</th><th class="num">Mínimo</th></tr></thead>
+          <tbody>
+          {% for i in stock_bajo %}
+            <tr>
+              <td class="fw-semibold">{{ i.nombre }}</td>
+              <td class="num text-danger fw-bold">{{ i.stock_actual | cantidad }} {{ i.unidad_medida }}</td>
+              <td class="num">{{ i.stock_minimo | cantidad }} {{ i.unidad_medida }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-secondary mb-0"><i class="bi bi-check-circle text-success"></i> Todo el inventario está por encima del mínimo.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if ultimas_ventas is defined %}
+  <div class="col-lg-6">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-titulo"><i class="bi bi-receipt"></i> Últimas ventas</div>
+      {% if ultimas_ventas %}
+      <table class="table table-sm align-middle">
+        <thead><tr><th>#</th><th>Fecha</th><th>Cajero</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        {% for v in ultimas_ventas %}
+          <tr>
+            <td><a href="{{ url_for('ventas.detalle', id_venta=v.id_venta) }}">#{{ v.id_venta }}</a></td>
+            <td class="text-nowrap">{{ v.fecha_hora | fecha_hora }}</td>
+            <td>{{ v.empleado }}</td>
+            <td class="num fw-semibold">{{ v.total | pesos }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="text-secondary mb-0">Aún no hay ventas.</p>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if ultimos_movimientos is defined %}
+  <div class="col-lg-6">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-titulo"><i class="bi bi-arrow-left-right"></i> Últimos movimientos de inventario</div>
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Fecha</th><th>Ingrediente</th><th>Tipo</th><th class="num">Cantidad</th></tr></thead>
+        <tbody>
+        {% for m in ultimos_movimientos %}
+          <tr>
+            <td class="text-nowrap">{{ m.fecha_hora | fecha_hora }}</td>
+            <td>{{ m.ingrediente }}</td>
+            <td><span class="badge-suave badge-gris">{{ m.tipo }}</span></td>
+            <td class="num {{ 'mov-positivo' if m.cantidad > 0 else 'mov-negativo' }}">
+              {{ '+' if m.cantidad > 0 }}{{ m.cantidad | cantidad }} {{ m.unidad_medida }}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

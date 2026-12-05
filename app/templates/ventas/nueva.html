@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva venta{% endblock %}
+{% block encabezado %}Nueva venta{% endblock %}
+{% block subtitulo %}Toca un producto para agregarlo. El inventario se descuenta solo al cobrar.{% endblock %}
+
+{% block contenido %}
+<div class="caja">
+  <section>
+    <div class="input-group mb-3" style="max-width: 360px;">
+      <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+      <input class="form-control" id="buscar" placeholder="Buscar producto…" autocomplete="off">
+    </div>
+    <div class="productos-grid" id="productos">
+      {% for p in productos %}
+        <button type="button" class="producto-card"
+                data-id="{{ p.id_producto }}" data-nombre="{{ p.nombre }}"
+                data-precio="{{ p.precio_venta | float }}" data-max="{{ p.unidades_posibles | int }}"
+                {{ 'disabled' if p.unidades_posibles < 1 }}>
+          <span class="producto-nombre">{{ p.nombre }}</span>
+          <span class="producto-stock">
+            {% if p.unidades_posibles < 1 %}<i class="bi bi-x-circle"></i> Agotado
+            {% elif p.unidades_posibles <= 5 %}<span class="text-danger fw-semibold">Quedan {{ p.unidades_posibles | int }}</span>
+            {% else %}Disponibles: {{ p.unidades_posibles | int }}{% endif %}
+          </span>
+          <span class="producto-precio">{{ p.precio_venta | pesos }}</span>
+        </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside class="tarjeta carrito">
+    <div class="tarjeta-titulo"><i class="bi bi-bag"></i> Pedido</div>
+    <div id="carrito"></div>
+    <div class="total-venta">
+      <span class="text-secondary fw-semibold">Total</span>
+      <strong id="total">$0</strong>
+    </div>
+    <form method="post" id="form-venta">
+      <input type="hidden" name="items" id="items">
+      <button class="btn btn-primary btn-lg w-100 fw-bold" id="cobrar" disabled>
+        <i class="bi bi-check2-circle me-1"></i> Cobrar
+      </button>
+      <button type="button" class="btn btn-link w-100 text-secondary mt-1" id="limpiar">Vaciar pedido</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/venta.js') }}"></script>
+{% endblock %}

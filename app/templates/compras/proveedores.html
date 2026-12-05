@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Proveedores{% endblock %}
+{% block encabezado %}Proveedores{% endblock %}
+{% block acciones %}
+  {% if puede('administrador') %}
+    <a class="btn btn-primary" href="{{ url_for('compras.nuevo_proveedor') }}"><i class="bi bi-plus-lg"></i> Nuevo proveedor</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenido %}
+<div class="tabla-contenedor">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Proveedor</th><th>Vende</th><th>Teléfono</th><th>Correo</th><th class="num">Compras</th><th>Última compra</th>{% if puede('administrador') %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for p in proveedores %}
+      <tr>
+        <td class="fw-semibold">
+          {{ p.nombre }}
+          <div><a class="small" href="{{ url_for('compras.nueva', proveedor=p.id_proveedor) }}">Comprarle <i class="bi bi-arrow-right"></i></a></div>
+        </td>
+        <td class="small">
+          {% for nombre in ofrece.get(p.id_proveedor, []) %}
+            <span class="badge-suave badge-gris d-inline-block mb-1">{{ nombre }}</span>
+          {% else %}
+            <span class="badge-suave badge-bajo">Sin ingredientes asignados</span>
+          {% endfor %}
+        </td>
+        <td>{{ p.telefono or '—' }}</td>
+        <td>{{ p.correo or '—' }}</td>
+        <td class="num">{{ p.compras }}</td>
+        <td>{{ (p.ultima_compra | fecha_hora) if p.ultima_compra else '—' }}</td>
+        {% if puede('administrador') %}
+          <td class="text-end"><a class="btn btn-sm btn-light border" href="{{ url_for('compras.editar_proveedor', id_proveedor=p.id_proveedor) }}"><i class="bi bi-pencil"></i></a></td>
+        {% endif %}
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center text-secondary py-4">No hay proveedores registrados.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

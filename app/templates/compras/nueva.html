@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar compra{% endblock %}
+{% block encabezado %}Registrar compra{% endblock %}
+{% block subtitulo %}Elige el proveedor: solo aparecen los ingredientes que él vende. Al guardar, MySQL suma el stock y actualiza el costo.{% endblock %}
+
+{% block contenido %}
+{% macro opciones() %}
+  <option value="">Ingrediente…</option>
+  {% for i in ingredientes %}
+    <option value="{{ i.id_ingrediente }}" data-costo="{{ i.costo_unitario | float }}">{{ i.nombre }} ({{ i.unidad_medida }})</option>
+  {% endfor %}
+{% endmacro %}
+
+<form method="post" class="tarjeta" style="max-width: 860px;">
+  <div class="mb-4" style="max-width: 420px;">
+    <label class="form-label fw-semibold">Proveedor</label>
+    <select class="form-select" name="id_proveedor" id="proveedor" required>
+      <option value="" data-ingredientes="">Selecciona…</option>
+      {% for p in proveedores %}
+        <option value="{{ p.id_proveedor }}" data-ingredientes="{{ p.ingredientes }}"
+                {{ 'selected' if proveedor_elegido == p.id_proveedor }}>{{ p.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div id="zona-renglones">
+    <div class="fila-dinamica fila-compra small text-secondary fw-semibold mb-1">
+      <span>Ingrediente</span><span>Cantidad</span><span>Costo por unidad ($)</span><span></span>
+    </div>
+    <div id="filas-compra" data-filas="#plantilla-compra"></div>
+    <button type="button" class="btn btn-outline-primary btn-sm" data-agregar-fila="#filas-compra">
+      <i class="bi bi-plus-lg"></i> Agregar ingrediente
+    </button>
+  </div>
+  <p class="text-secondary mb-0" id="aviso-proveedor"><i class="bi bi-info-circle"></i> Primero elige un proveedor.</p>
+
+  <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
+    <div class="fs-5">Total: <b id="total-compra" class="tabular">$0</b></div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-light border" href="{{ url_for('compras.lista') }}">Cancelar</a>
+      <button class="btn btn-primary">Registrar compra</button>
+    </div>
+  </div>
+</form>
+
+<template id="plantilla-compra">
+  <div class="fila-dinamica fila-compra">
+    <select class="form-select" name="id_ingrediente">{{ opciones() }}</select>
+    <input class="form-control" name="cantidad" type="number" step="0.001" min="0.001" placeholder="Cantidad">
+    <input class="form-control" name="costo_unitario" type="number" step="0.0001" min="0" placeholder="Costo">
+    <button type="button" class="btn btn-light border" data-quitar-fila aria-label="Quitar"><i class="bi bi-x-lg"></i></button>
+  </div>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/filas.js') }}"></script>
+<script>
+  const proveedor = document.getElementById("proveedor");
+  const filas = document.getElementById("filas-compra");
+
+  // Muestra en cada fila solo los ingredientes que vende el proveedor elegido.
+  // (Si alguien se salta esto, MySQL igual rechaza la compra en sp_registrar_compra.)
+  function filtrarIngredientes() {
+    const permitidos = (proveedor.selectedOptions[0].dataset.ingredientes || "").split(",").filter(Boolean);
+    const hayProveedor = permitidos.length > 0;
+
+    document.getElementById("zona-renglones").hidden = !hayProveedor;
+    document.getElementById("aviso-proveedor").hidden = hayProveedor;
+
+    filas.querySelectorAll('select[name="id_ingrediente"]').forEach((select) => {
+      select.querySelectorAll("option[value]").forEach((op) => {
+        if (!op.value) return;
+        const vende = permitidos.includes(op.value);
+        op.hidden = !vende;
+        op.disabled = !vende;
+      });
+      if (select.selectedOptions[0]?.disabled) select.value = ""; // ya no aplica
+    });
+    recalcular();
+  }
+
+  function recalcular() {
+    let total = 0;
+    filas.querySelectorAll(".fila-dinamica").forEach((f) => {
+      total += (Number(f.querySelector('[name="cantidad"]').value) || 0) *
+               (Number(f.querySelector('[name="costo_unitario"]').value) || 0);
+    });
+    document.getElementById("total-compra").textContent = "$" + Math.round(total).toLocaleString("es-CO");
+  }
+
+  proveedor.addEventListener("change", filtrarIngredientes);
+  // Cuando se agrega una fila nueva también hay que filtrarla
+  document.querySelector("[data-agregar-fila]").addEventListener("click", () => setTimeout(filtrarIngredientes));
+  filas.addEventListener("input", recalcular);
+  filas.addEventListener("click", () => setTimeout(recalcular));
+  // Al elegir un ingrediente se propone su costo vigente
+  filas.addEventListener("change", (e) => {
+    if (e.target.name !== "id_ingrediente") return;
+    const costo = e.target.selectedOptions[0]?.dataset.costo;
+    const campo = e.target.closest(".fila-dinamica").querySelector('[name="costo_unitario"]');
+    if (costo && !campo.value) campo.value = costo;
+    recalcular();
+  });
+
+  filtrarIngredientes();
+</script>
+{% endblock %}

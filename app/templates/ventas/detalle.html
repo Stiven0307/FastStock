@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Venta #{{ venta.id_venta }}{% endblock %}
+{% block encabezado %}Venta #{{ venta.id_venta }}{% endblock %}
+{% block subtitulo %}{{ venta.fecha_hora | fecha_hora }} · registrada por {{ venta.empleado }}{% endblock %}
+{% block acciones %}<a class="btn btn-light border" href="{{ url_for('ventas.lista') }}"><i class="bi bi-arrow-left"></i> Ventas</a>{% endblock %}
+
+{% block contenido %}
+<div class="row g-3">
+  <div class="{{ 'col-lg-7' if movimientos else 'col-lg-8' }}">
+    <div class="tabla-contenedor">
+      <table class="table align-middle">
+        <thead><tr><th>#</th><th>Producto</th><th class="num">Cant.</th><th class="num">Precio unit.</th><th class="num">Subtotal</th></tr></thead>
+        <tbody>
+        {% for r in renglones %}
+          <tr>
+            <td class="text-secondary">{{ r.id_detalle }}</td>
+            <td class="fw-semibold">{{ r.producto }}</td>
+            <td class="num">{{ r.cantidad }}</td>
+            <td class="num">{{ r.precio_unitario | pesos }}</td>
+            <td class="num">{{ r.subtotal | pesos }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr><td colspan="4" class="text-end fw-bold">Total</td><td class="num fw-bold fs-5">{{ venta.total | pesos }}</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+
+  {% if movimientos %}
+  <div class="col-lg-5">
+    <div class="tarjeta">
+      <div class="tarjeta-titulo"><i class="bi bi-box-arrow-down"></i> Ingredientes descontados</div>
+      <p class="text-secondary small">Movimientos creados automáticamente por el trigger <code>trg_detalle_venta_descontar</code>.</p>
+      <table class="table table-sm">
+        <tbody>
+        {% for m in movimientos %}
+          <tr><td>{{ m.ingrediente }}</td><td class="num mov-negativo">{{ m.cantidad | cantidad }} {{ m.unidad_medida }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

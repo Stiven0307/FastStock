@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Ventas{% endblock %}
+{% block encabezado %}Ventas{% endblock %}
+{% block subtitulo %}{{ ventas | length }} ventas · {{ total | pesos }} entre el {{ desde | fecha_hora }} y el {{ hasta | fecha_hora }}{% endblock %}
+{% block acciones %}
+  <form class="d-flex gap-2 align-items-center flex-wrap" method="get">
+    <input class="form-control" type="date" name="desde" value="{{ desde.isoformat() }}" aria-label="Desde">
+    <input class="form-control" type="date" name="hasta" value="{{ hasta.isoformat() }}" aria-label="Hasta">
+    <button class="btn btn-outline-primary">Filtrar</button>
+  </form>
+{% endblock %}
+
+{% block contenido %}
+<div class="tabla-contenedor">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Venta</th><th>Fecha y hora</th><th>Registró</th><th class="num">Artículos</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for v in ventas %}
+      <tr>
+        <td><a class="fw-semibold" href="{{ url_for('ventas.detalle', id_venta=v.id_venta) }}">#{{ v.id_venta }}</a></td>
+        <td>{{ v.fecha_hora | fecha_hora }}</td>
+        <td>{{ v.empleado }}</td>
+        <td class="num">{{ v.articulos | int }}</td>
+        <td class="num fw-bold">{{ v.total | pesos }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="text-center text-secondary py-4">No hay ventas en ese rango de fechas.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

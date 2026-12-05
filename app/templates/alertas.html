@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}Alertas{% endblock %}
+{% block encabezado %}Alertas de stock mínimo{% endblock %}
+{% block subtitulo %}Las crea MySQL automáticamente (trigger) cuando un ingrediente llega a su mínimo.{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta mb-4">
+  <div class="tarjeta-titulo"><i class="bi bi-bell"></i> Pendientes ({{ pendientes | length }})</div>
+  {% if pendientes %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Ingrediente</th><th>Desde</th><th class="num">Stock al alertar</th><th class="num">Stock ahora</th><th class="num">Mínimo</th><th></th></tr></thead>
+      <tbody>
+      {% for a in pendientes %}
+        <tr>
+          <td class="fw-semibold">{{ a.ingrediente }}</td>
+          <td>{{ a.fecha_hora | fecha_hora }}</td>
+          <td class="num">{{ a.stock_momento | cantidad }} {{ a.unidad_medida }}</td>
+          <td class="num {{ 'text-danger fw-bold' if a.stock_actual <= a.stock_minimo else 'text-success fw-bold' }}">{{ a.stock_actual | cantidad }} {{ a.unidad_medida }}</td>
+          <td class="num">{{ a.stock_minimo | cantidad }} {{ a.unidad_medida }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-light border" href="{{ url_for('compras.nueva') }}"><i class="bi bi-truck"></i> Comprar</a>
+            <form method="post" action="{{ url_for('alertas.atender', id_alerta=a.id_alerta) }}" class="d-inline">
+              <button class="btn btn-sm btn-primary"><i class="bi bi-check2"></i> Atendida</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-secondary mb-0"><i class="bi bi-check-circle text-success"></i> No hay alertas pendientes.</p>
+  {% endif %}
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta-titulo"><i class="bi bi-clock-history"></i> Atendidas recientemente</div>
+  {% if atendidas %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Ingrediente</th><th>Creada</th><th class="num">Stock al alertar</th><th>Atendida</th></tr></thead>
+      <tbody>
+      {% for a in atendidas %}
+        <tr>
+          <td>{{ a.ingrediente }}</td>
+          <td>{{ a.fecha_hora | fecha_hora }}</td>
+          <td class="num">{{ a.stock_momento | cantidad }} {{ a.unidad_medida }}</td>
+          <td>{{ a.fecha_atencion | fecha_hora }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="text-secondary mb-0">Todavía no se ha atendido ninguna alerta.</p>{% endif %}
+</div>
+{% endblock %}

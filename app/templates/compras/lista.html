@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Compras{% endblock %}
+{% block encabezado %}Compras{% endblock %}
+{% block subtitulo %}Reabastecimientos registrados (últimos 200){% endblock %}
+{% block acciones %}<a class="btn btn-primary" href="{{ url_for('compras.nueva') }}"><i class="bi bi-truck"></i> Registrar compra</a>{% endblock %}
+
+{% block contenido %}
+<div class="tabla-contenedor">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Compra</th><th>Fecha</th><th>Proveedor</th><th>Registró</th><th class="num">Renglones</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for c in compras %}
+      <tr>
+        <td><a class="fw-semibold" href="{{ url_for('compras.detalle', id_compra=c.id_compra) }}">#{{ c.id_compra }}</a></td>
+        <td>{{ c.fecha_hora | fecha_hora }}</td>
+        <td>{{ c.proveedor }}</td>
+        <td>{{ c.empleado }}</td>
+        <td class="num">{{ c.renglones }}</td>
+        <td class="num fw-bold">{{ c.total | pesos }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-secondary py-4">Aún no hay compras.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

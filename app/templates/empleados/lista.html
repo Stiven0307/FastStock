@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Empleados{% endblock %}
+{% block encabezado %}Empleados{% endblock %}
+{% block subtitulo %}Quién usa el sistema y con qué rol{% endblock %}
+{% block acciones %}<a class="btn btn-primary" href="{{ url_for('empleados.nuevo') }}"><i class="bi bi-person-plus"></i> Nuevo empleado</a>{% endblock %}
+
+{% block contenido %}
+<div class="tabla-contenedor">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Teléfono</th><th class="num">Ventas</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for e in empleados %}
+      <tr class="{{ 'text-secondary' if not e.activo }}">
+        <td class="fw-semibold">{{ e.nombre }}</td>
+        <td><code>{{ e.usuario }}</code></td>
+        <td><span class="badge-suave badge-marca">{{ nombres_rol.get(e.rol, e.rol) }}</span></td>
+        <td>{{ e.telefono or '—' }}</td>
+        <td class="num">{{ e.ventas }}</td>
+        <td>{% if e.activo %}<span class="badge-suave badge-ok">Activo</span>{% else %}<span class="badge-suave badge-gris">Inactivo</span>{% endif %}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-light border" title="Editar" href="{{ url_for('empleados.editar', id_empleado=e.id_empleado) }}"><i class="bi bi-pencil"></i></a>
+          {% if e.id_empleado != session.get('id_empleado') %}
+            <form class="d-inline" method="post" action="{{ url_for('empleados.eliminar', id_empleado=e.id_empleado) }}"
+                  data-confirmar="¿Eliminar a {{ e.nombre }}? Ya no podrá iniciar sesión.">
+              <button class="btn btn-sm btn-light border text-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

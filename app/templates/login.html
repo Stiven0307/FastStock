@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block pagina %}
+<div class="login-fondo">
+  <div class="login-caja">
+    <div class="marca">
+      <span class="marca-icono"><i class="bi bi-lightning-charge-fill"></i></span>
+      <span>Fast<b>Stock</b></span>
+    </div>
+    <p class="text-center text-secondary mb-4">Ventas e inventario para comidas rápidas</p>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for categoria, mensaje in mensajes %}
+        <div class="alert alert-{{ 'info' if categoria == 'message' else categoria }} py-2">{{ mensaje }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" autocomplete="off">
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="usuario">Usuario</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
+          <input class="form-control form-control-lg" id="usuario" name="usuario" required autofocus
+                 value="{{ request.form.get('usuario', '') }}">
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold" for="contrasena">Contraseña</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+          <input class="form-control form-control-lg" id="contrasena" name="contrasena" type="password" required>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-lg w-100 fw-semibold" type="submit">Ingresar</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

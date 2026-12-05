@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Nuevo ingrediente' if not ingrediente else ingrediente.nombre }}{% endblock %}
+{% block encabezado %}{{ 'Nuevo ingrediente' if not ingrediente else 'Editar ingrediente' }}{% endblock %}
+{% block subtitulo %}{{ 'El stock inicial queda registrado como movimiento de ajuste.' if not ingrediente else 'El stock no se edita aquí: cambia con ventas, compras o ajustes.' }}{% endblock %}
+
+{% block contenido %}
+<form class="tarjeta" method="post" style="max-width: 720px;">
+  <div class="row g-3">
+    <div class="col-md-8">
+      <label class="form-label fw-semibold">Nombre</label>
+      <input class="form-control" name="nombre" maxlength="80" required value="{{ ingrediente.nombre if ingrediente }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Unidad de medida</label>
+      <select class="form-select" name="unidad_medida">
+        {% for u in unidades %}
+          <option value="{{ u }}" {{ 'selected' if ingrediente and ingrediente.unidad_medida == u }}>{{ u }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Costo por unidad ($)</label>
+      <input class="form-control" name="costo_unitario" type="number" step="0.0001" min="0" required
+             value="{{ (ingrediente.costo_unitario | float) if ingrediente else '' }}">
+      <div class="form-text">Por g, ml o unidad. Se actualiza con cada compra.</div>
+    </div>
+    {% if not ingrediente %}
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Stock inicial</label>
+      <input class="form-control" name="stock_actual" type="number" step="0.001" min="0" value="0" required>
+    </div>
+    {% else %}
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Stock actual</label>
+      <input class="form-control" value="{{ ingrediente.stock_actual | cantidad }} {{ ingrediente.unidad_medida }}" disabled>
+    </div>
+    {% endif %}
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Stock mínimo</label>
+      <input class="form-control" name="stock_minimo" type="number" step="0.001" min="0" required
+             value="{{ (ingrediente.stock_minimo | float) if ingrediente else '' }}">
+    </div>
+    {% if ingrediente %}
+    <div class="col-12">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" name="disponible" id="disponible" {{ 'checked' if ingrediente.disponible }}>
+        <label class="form-check-label" for="disponible">Disponible (si se desactiva, los productos que lo usan no se pueden vender)</label>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="d-flex gap-2 mt-4">
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-light border" href="{{ url_for('inventario.ingredientes') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
