@@ -1,0 +1,29 @@
+# Base de datos de FastStock: MySQL 8.4 (LTS) en un contenedor.
+# La primera vez que se crea el volumen, MySQL ejecuta en orden alfabético
+# los scripts de la carpeta sql/ (esquema, triggers, procedimientos, usuarios, datos).
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: faststock-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_faststock}
+      MYSQL_DATABASE: faststock
+      TZ: America/Bogota
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=-05:00
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - faststock_datos:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root_faststock}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  faststock_datos:
