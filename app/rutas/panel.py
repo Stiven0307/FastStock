@@ -28,15 +28,17 @@ def inicio():
     if rol in (ADMIN, AUXILIAR):
         datos["valor_inventario"] = db.consultar_valor("SELECT COALESCE(SUM(valor), 0) FROM v_valor_inventario")
         datos["ultimos_movimientos"] = db.consultar(
-            """SELECT m.fecha_hora, m.tipo, m.cantidad, i.nombre AS ingrediente, i.unidad_medida
+            """SELECT m.fecha_hora, m.tipo, m.cantidad,
+                      COALESCE(i.nombre, '(ingrediente eliminado)') AS ingrediente,
+                      COALESCE(i.unidad_medida, '') AS unidad_medida
                  FROM movimiento_inventario m
-                 JOIN inventario_ingrediente i ON i.id_ingrediente = m.id_ingrediente
+                 LEFT JOIN inventario_ingrediente i ON i.id_ingrediente = m.id_ingrediente
                 ORDER BY m.id_movimiento DESC LIMIT 8"""
         )
 
     datos["stock_bajo"] = db.consultar("SELECT * FROM v_stock_bajo ORDER BY faltante DESC")
     datos["total_ingredientes"] = db.consultar_valor(
-        "SELECT COUNT(*) FROM inventario_ingrediente WHERE eliminado = FALSE"
+        "SELECT COUNT(*) FROM inventario_ingrediente"
     )
 
     return render_template("panel.html", **datos)

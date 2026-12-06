@@ -14,7 +14,9 @@
     <thead>
       <tr>
         <th>Ingrediente</th><th>Unidad</th><th class="num">Stock actual</th><th class="num">Mínimo</th>
-        <th class="num">Costo unit.</th><th>Estado</th>
+        <th class="num">Costo unit.</th>
+        {% if puede('administrador', 'auxiliar_inventario') %}<th>Proveedores</th>{% endif %}
+        <th>Estado</th>
         {% if puede('administrador', 'auxiliar_inventario') %}<th class="text-end">Acciones</th>{% endif %}
       </tr>
     </thead>
@@ -26,6 +28,15 @@
         <td class="num {{ 'text-danger fw-bold' if i.bajo }}">{{ i.stock_actual | cantidad }}</td>
         <td class="num">{{ i.stock_minimo | cantidad }}</td>
         <td class="num">${{ i.costo_unitario | cantidad }}</td>
+        {% if puede('administrador', 'auxiliar_inventario') %}
+        <td class="small">
+          {% for nombre in proveedores.get(i.id_ingrediente, []) %}
+            <span class="badge-suave badge-gris d-inline-block mb-1">{{ nombre }}</span>
+          {% else %}
+            <span class="badge-suave badge-bajo">Sin proveedor</span>
+          {% endfor %}
+        </td>
+        {% endif %}
         <td>
           {% if not i.disponible %}<span class="badge-suave badge-gris">No disponible</span>
           {% elif i.bajo %}<span class="badge-suave badge-bajo">Stock bajo</span>
@@ -43,10 +54,10 @@
           {% if puede('administrador') %}
             <a class="btn btn-sm btn-light border" title="Editar"
                href="{{ url_for('inventario.editar_ingrediente', id_ingrediente=i.id_ingrediente) }}"><i class="bi bi-pencil"></i></a>
-            {% set n = usos.get(i.id_ingrediente, 0) %}
+            {% set productos = usos.get(i.id_ingrediente, []) %}
             <form class="d-inline" method="post"
                   action="{{ url_for('inventario.eliminar_ingrediente', id_ingrediente=i.id_ingrediente) }}"
-                  data-confirmar="¿Eliminar {{ i.nombre }}?{% if n %} Lo usan {{ n }} receta(s): esos productos ya no se podrán vender.{% endif %}">
+                  data-confirmar="¿Eliminar {{ i.nombre }} definitivamente? No se puede deshacer.{% if productos %} Se quitará de la receta de: {{ productos | join(', ') }} (los productos y sus recetas se conservan).{% endif %}">
               <button class="btn btn-sm btn-light border text-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
             </form>
           {% endif %}
@@ -57,20 +68,6 @@
     </tbody>
   </table>
 </div>
-
-{% if eliminados %}
-<div class="tarjeta mt-4">
-  <div class="tarjeta-titulo"><i class="bi bi-archive"></i> Ingredientes eliminados</div>
-  <p class="text-secondary small">Se conservan porque tienen historial. Si los restauras vuelven al inventario.</p>
-  <div class="d-flex flex-wrap gap-2">
-    {% for e in eliminados %}
-      <form method="post" action="{{ url_for('inventario.restaurar_ingrediente', id_ingrediente=e.id_ingrediente) }}">
-        <button class="btn btn-sm btn-light border">{{ e.nombre }} <i class="bi bi-arrow-counterclockwise ms-1"></i> Restaurar</button>
-      </form>
-    {% endfor %}
-  </div>
-</div>
-{% endif %}
 
 {% if puede('administrador', 'auxiliar_inventario') %}
 <div class="modal fade" id="modal-ajuste" tabindex="-1" aria-hidden="true">
@@ -100,7 +97,8 @@
         </div>
         <div class="mb-3">
           <label class="form-label fw-semibold">Cantidad (<span id="ajuste-unidad"></span>)</label>
-          <input class="form-control" name="cantidad" type="number" step="0.001" min="0.001" required>
+          <input class="form-control" name="cantidad" id="ajuste-cantidad" type="number" step="0.001" min="0.001" required>
+          <div class="form-text" id="ajuste-entero" hidden>Se mide en unidades: solo números enteros.</div>
         </div>
         <div>
           <label class="form-label fw-semibold">Motivo</label>
@@ -128,6 +126,11 @@
       document.getElementById("ajuste-nombre").textContent = b.nombre;
       document.getElementById("ajuste-stock").textContent = b.stock + " " + b.unidad;
       document.getElementById("ajuste-unidad").textContent = b.unidad;
+      // No se pueden ajustar 0.1 botellas: lo que va en "unidad" es entero
+      const entero = b.unidad === "unidad";
+      document.getElementById("ajuste-cantidad").step = entero ? "1" : "0.001";
+      document.getElementById("ajuste-cantidad").min = entero ? "1" : "0.001";
+      document.getElementById("ajuste-entero").hidden = !entero;
     });
     const sentido = document.getElementById("grupo-sentido");
     modal.querySelectorAll('input[name="tipo"]').forEach((r) =>

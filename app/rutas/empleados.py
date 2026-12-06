@@ -14,7 +14,7 @@ bp = Blueprint("empleados", __name__, url_prefix="/empleados")
 @rol_requerido(ADMIN)
 def lista():
     empleados = db.consultar(
-        """SELECT e.id_empleado, e.nombre, e.telefono, e.usuario, e.activo, r.nombre AS rol,
+        """SELECT e.id_empleado, e.cedula, e.nombre, e.telefono, e.usuario, e.activo, r.nombre AS rol,
                   (SELECT COUNT(*) FROM venta v WHERE v.id_empleado = e.id_empleado) AS ventas
              FROM empleado e JOIN rol r ON r.id_rol = e.id_rol
             WHERE e.eliminado = FALSE
@@ -25,6 +25,21 @@ def lista():
 
 def _roles():
     return db.consultar("SELECT id_rol, nombre, descripcion FROM rol ORDER BY id_rol")
+
+
+def _cedula(id_empleado=None):
+    """Lee la cédula y revisa que no la tenga otro empleado (MySQL también lo impide con uq_empleado_cedula)."""
+    cedula = texto("cedula", "Cédula").replace(".", "").replace(" ", "")  # acepta 1.088.123.456
+    if not cedula.isdigit() or not 6 <= len(cedula) <= 12:
+        raise ErrorValidacion("La cédula debe tener solo números (entre 6 y 12 dígitos).")
+    otro = db.consultar_uno("SELECT nombre, eliminado FROM empleado WHERE cedula = %s AND id_empleado <> %s",
+                            (cedula, id_empleado or 0))
+    if otro:
+        if otro["eliminado"]:
+            raise ErrorValidacion(f"La cédula {cedula} es de {otro['nombre']}, un empleado eliminado que se "
+                                  "conserva en el historial. No se puede repetir.")
+        raise ErrorValidacion(f"Ya existe un empleado con la cédula {cedula} ({otro['nombre']}).")
+    return cedula
 
 
 def _contrasena(obligatoria):
@@ -44,9 +59,9 @@ def nuevo():
     if request.method == "POST":
         nombre = texto("nombre", "Nombre", maximo=100)
         db.ejecutar(
-            """INSERT INTO empleado (id_rol, nombre, telefono, usuario, contrasena_hash)
-               VALUES (%s, %s, %s, %s, %s)""",
-            (numero(request.form.get("id_rol"), "Rol", entero=True), nombre,
+            """INSERT INTO empleado (id_rol, cedula, nombre, telefono, usuario, contrasena_hash)
+               VALUES (%s, %s, %s, %s, %s, %s)""",
+            (numero(request.form.get("id_rol"), "Rol", entero=True), _cedula(), nombre,
              texto("telefono", "Teléfono", obligatorio=False, maximo=20),
              texto("usuario", "Usuario", maximo=30).lower(), _contrasena(obligatoria=True)),
         )
@@ -71,8 +86,9 @@ def editar(id_empleado):
             raise ErrorValidacion("No puedes desactivarte ni quitarte el rol de administrador a ti mismo.")
 
         db.ejecutar(
-            "UPDATE empleado SET nombre = %s, telefono = %s, id_rol = %s, activo = %s WHERE id_empleado = %s",
-            (texto("nombre", "Nombre", maximo=100), texto("telefono", "Teléfono", obligatorio=False, maximo=20),
+            "UPDATE empleado SET cedula = %s, nombre = %s, telefono = %s, id_rol = %s, activo = %s "
+            "WHERE id_empleado = %s",
+            (_cedula(id_empleado), texto("nombre", "Nombre", maximo=100), texto("telefono", "Teléfono", obligatorio=False, maximo=20),
              id_rol, activo, id_empleado),
         )
         nuevo_hash = _contrasena(obligatoria=False)

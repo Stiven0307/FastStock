@@ -7,7 +7,7 @@
 {% macro opciones() %}
   <option value="">Ingrediente…</option>
   {% for i in ingredientes %}
-    <option value="{{ i.id_ingrediente }}" data-costo="{{ i.costo_unitario | float }}">{{ i.nombre }} ({{ i.unidad_medida }})</option>
+    <option value="{{ i.id_ingrediente }}" data-costo="{{ i.costo_unitario | float }}" data-unidad="{{ i.unidad_medida }}">{{ i.nombre }} ({{ i.unidad_medida }})</option>
   {% endfor %}
 {% endmacro %}
 

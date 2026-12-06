@@ -79,9 +79,10 @@ def detalle(id_venta):
     movimientos = []
     if session["rol"] == ADMIN:  # el cajero no tiene permiso sobre movimiento_inventario
         movimientos = db.consultar(
-            """SELECT i.nombre AS ingrediente, i.unidad_medida, m.cantidad
+            """SELECT COALESCE(i.nombre, '(ingrediente eliminado)') AS ingrediente,
+                      COALESCE(i.unidad_medida, '') AS unidad_medida, m.cantidad
                  FROM movimiento_inventario m
-                 JOIN inventario_ingrediente i ON i.id_ingrediente = m.id_ingrediente
+                 LEFT JOIN inventario_ingrediente i ON i.id_ingrediente = m.id_ingrediente
                 WHERE m.id_venta = %s ORDER BY m.id_movimiento""",
             (id_venta,),
         )

@@ -25,7 +25,7 @@ def lista():
         productos = db.consultar("SELECT * FROM v_producto_disponibilidad ORDER BY nombre")
 
     recetas = db.consultar(
-        """SELECT r.id_producto, i.nombre, i.unidad_medida, i.eliminado, ri.cantidad_requerida
+        """SELECT r.id_producto, i.nombre, i.unidad_medida, ri.cantidad_requerida
              FROM receta r
              JOIN receta_ingrediente ri ON ri.id_receta = r.id_receta
              JOIN inventario_ingrediente i ON i.id_ingrediente = ri.id_ingrediente
@@ -54,13 +54,17 @@ def _leer_receta():
         # Participación total de RECETA en Se_usa_en: una receta vacía no es válida
         raise ErrorValidacion("La receta debe tener al menos un ingrediente.")
 
+    # Lo que se mide en 'unidad' va en números enteros (1 pan, no 0.5 panes).
+    # MySQL también lo revisa con el trigger trg_receta_ingrediente_ins.
     marcadores = ", ".join(["%s"] * len(renglones))
-    eliminados = db.consultar(
-        f"SELECT nombre FROM inventario_ingrediente WHERE eliminado = TRUE AND id_ingrediente IN ({marcadores})",
+    for fila in db.consultar(
+        f"SELECT id_ingrediente, nombre FROM inventario_ingrediente "
+        f"WHERE unidad_medida = 'unidad' AND id_ingrediente IN ({marcadores})",
         list(renglones),
-    )
-    if eliminados:
-        raise ErrorValidacion(f"«{eliminados[0]['nombre']}» fue eliminado del inventario: quítalo de la receta.")
+    ):
+        cantidad = renglones[fila["id_ingrediente"]]
+        if cantidad != cantidad.to_integral_value():
+            raise ErrorValidacion(f"«{fila['nombre']}» se mide en unidades: la cantidad debe ser un número entero.")
     return renglones
 
 
@@ -102,10 +106,7 @@ def _guardar(id_producto=None):
 
 
 def _ingredientes():
-    # Incluye los eliminados solo para poder mostrarlos marcados si una receta vieja los usa
-    return db.consultar(
-        "SELECT id_ingrediente, nombre, unidad_medida, eliminado FROM inventario_ingrediente ORDER BY nombre"
-    )
+    return db.consultar("SELECT id_ingrediente, nombre, unidad_medida FROM inventario_ingrediente ORDER BY nombre")
 
 
 @bp.route("/nuevo", methods=["GET", "POST"])

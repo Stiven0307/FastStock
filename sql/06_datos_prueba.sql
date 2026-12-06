@@ -21,33 +21,46 @@ INSERT INTO rol (id_rol, nombre, descripcion) VALUES
   (2, 'cajero',              'Registra ventas y consulta productos'),
   (3, 'auxiliar_inventario', 'Consulta y actualiza las cantidades de ingredientes');
 
-INSERT INTO empleado (id_empleado, id_rol, nombre, telefono, usuario, contrasena_hash) VALUES
-  (1, 1, 'Ana Gómez',   '3001112233', 'admin',
+INSERT INTO empleado (id_empleado, id_rol, cedula, nombre, telefono, usuario, contrasena_hash) VALUES
+  (1, 1, '1088001001', 'Ana Gómez',   '3001112233', 'admin',
    'scrypt:32768:8:1$Y1hOpEgginZDWiap$273c6eabc7442add9ad5870730922a765e82f6ded3c038ab183aee87b4687a9d9de078cbeec7074285535f83c49aae9f56e127e30eb5ce6ad292625e9d8c149d'),
-  (2, 2, 'Carlos Ruiz', '3002223344', 'cajero',
+  (2, 2, '1088002002', 'Carlos Ruiz', '3002223344', 'cajero',
    'scrypt:32768:8:1$XUUxBzTWhls8gH6O$fa22f8a658c196c289e33dd9297cf3ada028b0a12fadce7fb06ba20d7701757a5a4174b51a91981e28526f8ce4fee8b2d47d4cc6ded953b1862908052980b034'),
-  (3, 3, 'Diana López', '3003334455', 'auxiliar',
+  (3, 3, '1088003003', 'Diana López', '3003334455', 'auxiliar',
    'scrypt:32768:8:1$3DXOZn90xszKtOep$cdeff7ae50c8dcf1b1383a12441de018047f519f6e4ab7ca89fc263159e3ef42a5e26c68ce38f1f8a2f6917fa5c12cdd41668924db901448321d58db60020863');
 
 -- ---------------------------------------------------------------------
--- Ingredientes (empleado, nombre, unidad, costo por unidad, stock inicial, stock mínimo)
--- Costos en pesos colombianos por g, ml o unidad.
+-- Proveedores (van primero porque cada ingrediente dice quién lo vende)
 -- ---------------------------------------------------------------------
-CALL sp_crear_ingrediente(1, 'Pan de hamburguesa',     'unidad',  900,    60,    15);
-CALL sp_crear_ingrediente(1, 'Carne de res molida',    'g',        28,  9000,  2000);
-CALL sp_crear_ingrediente(1, 'Queso cheddar',          'g',        40,  2000,   500);
-CALL sp_crear_ingrediente(1, 'Lechuga',                'g',         8,  1500,   300);
-CALL sp_crear_ingrediente(1, 'Tomate',                 'g',         6,  2500,   500);
-CALL sp_crear_ingrediente(1, 'Tocineta',               'g',        45,   450,   400);
-CALL sp_crear_ingrediente(1, 'Cebolla caramelizada',   'g',        10,   150,   200);  -- nace bajo el mínimo: alerta
-CALL sp_crear_ingrediente(1, 'Salsa de la casa',       'ml',       12,  2000,   500);
-CALL sp_crear_ingrediente(1, 'Salchicha americana',    'unidad', 1200,    40,    10);
-CALL sp_crear_ingrediente(1, 'Pan de perro',           'unidad',  700,    40,    10);
-CALL sp_crear_ingrediente(1, 'Papa a la francesa',     'g',         9, 10000,  2000);
-CALL sp_crear_ingrediente(1, 'Aceite vegetal',         'ml',       10,  8000,  2000);
-CALL sp_crear_ingrediente(1, 'Pechuga de pollo',       'g',        22,  5000,  1000);
-CALL sp_crear_ingrediente(1, 'Gaseosa 400 ml',         'unidad', 1800,    48,    12);
-CALL sp_crear_ingrediente(1, 'Agua en botella 600 ml', 'unidad', 1000,    24,     6);
+INSERT INTO proveedor (id_proveedor, nombre, telefono, correo) VALUES
+  (1, 'Carnes el Mencho',          '6063201010', 'pedidos@carneselmencho.com'),
+  (2, 'Panaderia Peter Pan',       '6063202020', 'ventas@peterpan.com'),
+  (3, 'Surtifruver',               '3104445566', NULL),
+  (4, 'Coca Cola',                 '6063203030', 'pedidos@cocacola.com'),
+  (5, 'Lacteos la Burundanga',     '6063204040', 'pedidos@burundanga.com'),
+  (6, 'Tienda Papoy',              '6023205050', 'ventas@tiendapapoy.com'),
+  (7, 'Distribuidora la Manuela',  '3127778899', 'pedidos@distrilamanuela.com');
+
+-- ---------------------------------------------------------------------
+-- Ingredientes (empleado, nombre, unidad, costo por unidad, stock inicial,
+-- stock mínimo, proveedores que lo venden). Costos en pesos por g, ml o unidad.
+-- Lo que se mide en 'unidad' siempre va en números enteros.
+-- ---------------------------------------------------------------------
+CALL sp_crear_ingrediente(1, 'Pan de hamburguesa',     'unidad',  900,    60,    15, '[2]');
+CALL sp_crear_ingrediente(1, 'Carne de res molida',    'g',        28,  9000,  2000, '[1]');
+CALL sp_crear_ingrediente(1, 'Queso cheddar',          'g',        40,  2000,   500, '[5]');
+CALL sp_crear_ingrediente(1, 'Lechuga',                'g',         8,  1500,   300, '[3]');
+CALL sp_crear_ingrediente(1, 'Tomate',                 'g',         6,  2500,   500, '[3]');
+CALL sp_crear_ingrediente(1, 'Tocineta',               'g',        45,   450,   400, '[1]');
+CALL sp_crear_ingrediente(1, 'Cebolla caramelizada',   'g',        10,   150,   200, '[7]');  -- nace bajo el mínimo: alerta
+CALL sp_crear_ingrediente(1, 'Salsa de la casa',       'ml',       12,  2000,   500, '[7]');
+CALL sp_crear_ingrediente(1, 'Salchicha americana',    'unidad', 1200,    40,    10, '[1, 6]');
+CALL sp_crear_ingrediente(1, 'Pan de perro',           'unidad',  700,    40,    10, '[2]');
+CALL sp_crear_ingrediente(1, 'Papa a la francesa',     'g',         9, 10000,  2000, '[6]');
+CALL sp_crear_ingrediente(1, 'Aceite vegetal',         'ml',       10,  8000,  2000, '[7]');
+CALL sp_crear_ingrediente(1, 'Pechuga de pollo',       'g',        22,  5000,  1000, '[1]');
+CALL sp_crear_ingrediente(1, 'Gaseosa 400 ml',         'unidad', 1800,    48,    12, '[4]');
+CALL sp_crear_ingrediente(1, 'Agua en botella 600 ml', 'unidad', 1000,    24,     6, '[4]');
 
 -- ---------------------------------------------------------------------
 -- Productos del menú, cada uno con su receta (1:1)
@@ -123,43 +136,8 @@ SELECT r.id_receta, i.id_ingrediente, x.cantidad
   JOIN inventario_ingrediente i ON i.nombre = x.ingrediente;
 
 -- ---------------------------------------------------------------------
--- Proveedores y una compra (la registra la auxiliar de inventario)
+-- Una compra a Carnes el Mencho (la registra la auxiliar de inventario)
 -- ---------------------------------------------------------------------
-INSERT INTO proveedor (nombre, telefono, correo) VALUES
-  ('Carnes del Eje S.A.S.',          '6063201010', 'pedidos@carnesdeleje.com'),
-  ('Panadería La Espiga',            '6063202020', 'ventas@laespiga.com'),
-  ('Fruver La Cosecha',              '3104445566', NULL),
-  ('Bebidas del Café Ltda.',         '6063203030', 'comercial@bebidasdelcafe.com'),
-  ('Lácteos La Pradera',             '6063204040', 'pedidos@lacteoslapradera.com'),
-  ('Congelados del Valle',           '6023205050', 'ventas@congeladosdelvalle.com'),
-  ('Distribuidora El Surtidor',      '3127778899', 'surtidor@distribuidora.com'),
-  ('Frigorífico Risaralda',          '6063206060', 'despachos@frigorisaralda.com');
-
--- Qué vende cada proveedor (algunos ingredientes tienen dos proveedores)
-INSERT INTO proveedor_ingrediente (id_proveedor, id_ingrediente)
-SELECT p.id_proveedor, i.id_ingrediente
-  FROM (VALUES
-    ROW('Carnes del Eje S.A.S.',     'Carne de res molida'),
-    ROW('Carnes del Eje S.A.S.',     'Tocineta'),
-    ROW('Carnes del Eje S.A.S.',     'Salchicha americana'),
-    ROW('Carnes del Eje S.A.S.',     'Pechuga de pollo'),
-    ROW('Frigorífico Risaralda',     'Carne de res molida'),
-    ROW('Frigorífico Risaralda',     'Pechuga de pollo'),
-    ROW('Panadería La Espiga',       'Pan de hamburguesa'),
-    ROW('Panadería La Espiga',       'Pan de perro'),
-    ROW('Fruver La Cosecha',         'Lechuga'),
-    ROW('Fruver La Cosecha',         'Tomate'),
-    ROW('Bebidas del Café Ltda.',    'Gaseosa 400 ml'),
-    ROW('Bebidas del Café Ltda.',    'Agua en botella 600 ml'),
-    ROW('Lácteos La Pradera',        'Queso cheddar'),
-    ROW('Congelados del Valle',      'Papa a la francesa'),
-    ROW('Distribuidora El Surtidor', 'Aceite vegetal'),
-    ROW('Distribuidora El Surtidor', 'Salsa de la casa'),
-    ROW('Distribuidora El Surtidor', 'Cebolla caramelizada')
-  ) AS x (proveedor, ingrediente)
-  JOIN proveedor p              ON p.nombre = x.proveedor
-  JOIN inventario_ingrediente i ON i.nombre = x.ingrediente;
-
 CALL sp_registrar_compra(3, 1,
   '[{"id_ingrediente": 2, "cantidad": 5000, "costo_unitario": 29},
     {"id_ingrediente": 13, "cantidad": 3000, "costo_unitario": 22.5}]');

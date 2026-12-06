@@ -27,8 +27,7 @@ SELECT i.id_ingrediente,
        i.stock_actual,
        i.costo_unitario,
        ROUND(i.stock_actual * i.costo_unitario, 2) AS valor
-  FROM inventario_ingrediente i
- WHERE i.eliminado = FALSE;
+  FROM inventario_ingrediente i;
 
 -- Ingredientes en o por debajo del stock mínimo
 CREATE VIEW v_stock_bajo AS
@@ -39,12 +38,11 @@ SELECT i.id_ingrediente,
        i.stock_minimo,
        (i.stock_minimo - i.stock_actual) AS faltante
   FROM inventario_ingrediente i
- WHERE i.stock_actual <= i.stock_minimo
-   AND i.eliminado = FALSE;
+ WHERE i.stock_actual <= i.stock_minimo;
 
 -- Cuántas unidades de cada producto se pueden preparar con el stock actual
 -- (el ingrediente más escaso de la receta manda). Lo usa la pantalla de caja.
--- Si la receta usa un ingrediente eliminado o no disponible, da 0.
+-- Si la receta usa un ingrediente no disponible, da 0.
 CREATE VIEW v_producto_disponibilidad AS
 SELECT p.id_producto,
        p.nombre,
@@ -52,7 +50,7 @@ SELECT p.id_producto,
        p.precio_venta,
        CASE
          WHEN COUNT(ri.id_ingrediente) = 0 THEN 0
-         WHEN SUM(i.disponible = FALSE OR i.eliminado = TRUE) > 0 THEN 0
+         WHEN SUM(i.disponible = FALSE) > 0 THEN 0
          ELSE FLOOR(MIN(i.stock_actual / ri.cantidad_requerida))
        END AS unidades_posibles
   FROM producto p

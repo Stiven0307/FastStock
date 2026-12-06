@@ -30,9 +30,7 @@
         </td>
         <td class="small">
           {% for r in recetas.get(p.id_producto, []) %}
-            <span class="badge-suave {{ 'badge-bajo' if r.eliminado else 'badge-gris' }} d-inline-block mb-1"
-                  {% if r.eliminado %}title="Este ingrediente fue eliminado: el producto no se puede vender"{% endif %}>
-              {% if r.eliminado %}<i class="bi bi-exclamation-triangle"></i>{% endif %}
+            <span class="badge-suave badge-gris d-inline-block mb-1">
               {{ r.nombre }} · {{ r.cantidad_requerida | cantidad }} {{ r.unidad_medida }}
             </span>
           {% else %}

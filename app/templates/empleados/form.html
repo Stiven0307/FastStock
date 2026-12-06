@@ -6,7 +6,13 @@
 {% block contenido %}
 <form class="tarjeta" method="post" style="max-width: 720px;" autocomplete="off">
   <div class="row g-3">
-    <div class="col-md-7">
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Cédula</label>
+      <input class="form-control" name="cedula" maxlength="16" minlength="6" pattern="[0-9. ]{6,16}" inputmode="numeric"
+             required title="Solo números, entre 6 y 12 dígitos" value="{{ empleado.cedula if empleado }}">
+      <div class="form-text">Identifica al empleado: no se puede repetir.</div>
+    </div>
+    <div class="col-md-8">
       <label class="form-label fw-semibold">Nombre completo</label>
       <input class="form-control" name="nombre" maxlength="100" required value="{{ empleado.nombre if empleado }}">
     </div>

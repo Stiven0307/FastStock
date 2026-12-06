@@ -7,7 +7,7 @@
 --   * Crear alertas de stock mínimo sin duplicarlas          (RF-BN8)
 --   * Mantener los totales derivados de VENTA y COMPRA       (RF-BN5)
 --   * Impedir que se alteren ventas, compras y movimientos   (RF-AN7)
---   * No vender productos cuya receta usa un ingrediente eliminado
+--   * Cantidades enteras para lo que se mide en 'unidad' (panes, botellas)
 -- =====================================================================
 SET NAMES utf8mb4;
 USE faststock;
@@ -44,8 +44,6 @@ BEGIN
   SET v_msg = (
     SELECT LEFT(
              CASE
-               WHEN i.eliminado = TRUE THEN
-                 CONCAT('El ingrediente ', i.nombre, ' fue eliminado: hay que cambiar la receta')
                WHEN i.disponible = FALSE THEN
                  CONCAT('El ingrediente ', i.nombre, ' no está disponible')
                ELSE
@@ -57,10 +55,9 @@ BEGIN
       JOIN receta_ingrediente ri   ON ri.id_receta     = r.id_receta
       JOIN inventario_ingrediente i ON i.id_ingrediente = ri.id_ingrediente
      WHERE r.id_producto = NEW.id_producto
-       AND (i.eliminado = TRUE
-            OR i.disponible = FALSE
+       AND (i.disponible = FALSE
             OR i.stock_actual < ri.cantidad_requerida * NEW.cantidad)
-     ORDER BY i.eliminado DESC, i.nombre
+     ORDER BY i.nombre
      LIMIT 1);
 
   IF v_msg IS NOT NULL THEN
@@ -93,6 +90,38 @@ BEGIN
    WHERE r.id_producto = NEW.id_producto;
 
   UPDATE venta SET total = total + NEW.subtotal WHERE id_venta = NEW.id_venta;
+END$$
+
+-- ---------------------------------------------------------------------
+-- RECETAS: un ingrediente que se mide en 'unidad' no se puede pedir en
+-- fracciones (no existe media botella de agua ni 0.1 panes)
+-- ---------------------------------------------------------------------
+CREATE TRIGGER trg_receta_ingrediente_ins
+BEFORE INSERT ON receta_ingrediente
+FOR EACH ROW
+BEGIN
+  DECLARE v_msg VARCHAR(128);
+  IF NEW.cantidad_requerida <> FLOOR(NEW.cantidad_requerida)
+     AND (SELECT unidad_medida FROM inventario_ingrediente
+           WHERE id_ingrediente = NEW.id_ingrediente) = 'unidad' THEN
+    SET v_msg = LEFT(CONCAT((SELECT nombre FROM inventario_ingrediente WHERE id_ingrediente = NEW.id_ingrediente),
+                            ' se mide en unidades: la cantidad debe ser un número entero'), 128);
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+  END IF;
+END$$
+
+CREATE TRIGGER trg_receta_ingrediente_upd
+BEFORE UPDATE ON receta_ingrediente
+FOR EACH ROW
+BEGIN
+  DECLARE v_msg VARCHAR(128);
+  IF NEW.cantidad_requerida <> FLOOR(NEW.cantidad_requerida)
+     AND (SELECT unidad_medida FROM inventario_ingrediente
+           WHERE id_ingrediente = NEW.id_ingrediente) = 'unidad' THEN
+    SET v_msg = LEFT(CONCAT((SELECT nombre FROM inventario_ingrediente WHERE id_ingrediente = NEW.id_ingrediente),
+                            ' se mide en unidades: la cantidad debe ser un número entero'), 128);
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+  END IF;
 END$$
 
 -- ---------------------------------------------------------------------

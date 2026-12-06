@@ -23,7 +23,7 @@ CREATE USER IF NOT EXISTS 'fs_auxiliar'@'%' IDENTIFIED BY 'auxiliar_fs_2026';
 -- ---------------------------------------------------------------------
 -- fs_login: solo puede leer lo necesario para autenticar (RF-BN12)
 -- ---------------------------------------------------------------------
-GRANT SELECT (id_empleado, id_rol, nombre, usuario, contrasena_hash, activo, eliminado)
+GRANT SELECT (id_empleado, id_rol, cedula, nombre, usuario, contrasena_hash, activo, eliminado)
       ON faststock.empleado TO 'fs_login'@'%';
 GRANT SELECT ON faststock.rol TO 'fs_login'@'%';
 

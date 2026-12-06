@@ -95,6 +95,18 @@ REGLAS_CHECK = {
     "ck_ri_cantidad": "La cantidad de cada ingrediente de la receta debe ser mayor que cero.",
     "ck_proveedor_correo": "El correo no tiene un formato válido.",
     "ck_empleado_usuario": "El usuario debe tener al menos 3 caracteres.",
+    "ck_empleado_cedula": "La cédula debe tener solo números (entre 6 y 12 dígitos).",
+    "ck_ingrediente_unidad_entera": "Lo que se mide en «unidad» solo admite cantidades enteras "
+                                    "(revisa el stock y el stock mínimo).",
+}
+
+# Mensaje según el UNIQUE que se repitió (error 1062)
+REGLAS_UNIQUE = {
+    "uq_empleado_cedula": "Ya existe un empleado con esa cédula.",
+    "uq_empleado_usuario": "Ya existe un empleado con ese usuario.",
+    "uq_ingrediente_nombre": "Ya existe un ingrediente con ese nombre.",
+    "uq_producto_nombre": "Ya existe un producto con ese nombre.",
+    "uq_proveedor_nombre": "Ya existe un proveedor con ese nombre.",
 }
 
 ERRORES_CONEXION = {2002, 2003, 2006, 2013}
@@ -109,6 +121,9 @@ def mensaje_error(error):
     if codigo in (1142, 1143, 1370):
         return f"MySQL rechazó la operación porque tu rol no tiene permiso ({detalle})."
     if codigo == 1062:
+        for regla, mensaje in REGLAS_UNIQUE.items():
+            if regla in detalle:
+                return mensaje
         return "Ya existe un registro con ese valor (nombre o usuario repetido)."
     if codigo == 3819:
         regla = re.search(r"'(\w+)'", detalle)

@@ -109,7 +109,7 @@ Para detener la app: `Ctrl + C` en la terminal.
    docker compose up -d
    .venv\Scripts\python run.py
    ```
-3. Si `git pull` trajo cambios en `sql/` → reconstruir la base (sección 6).
+3. Si `git pull` trajo cambios en `sql/` → reconstruir la base (sección 6). **Obligatorio después de la actualización de cédulas, proveedores y borrado definitivo:** sin esto la app falla porque la base vieja no tiene la columna `cedula`.
 4. Si trajo cambios en `requirements.txt` → repetir el paso 4.2.
 
 ---

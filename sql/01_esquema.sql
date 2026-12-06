@@ -3,6 +3,12 @@
 -- Convención (RNF-BN3): tablas y columnas en snake_case, singular,
 -- llaves primarias id_<tabla>, llaves foráneas con el mismo nombre que
 -- la llave que referencian. Restricciones nombradas: ck_, uq_, fk_, ix_.
+--
+-- Borrado de ingredientes y proveedores: se eliminan DE VERDAD (DELETE).
+-- Las llaves foráneas deciden qué pasa con lo que los referencia:
+--   CASCADE  -> se borra con él (renglón de receta, alertas, lo que vende)
+--   SET NULL -> el historial se conserva y queda sin el dato (compras y
+--               movimientos muestran "(eliminado)")
 -- =====================================================================
 SET NAMES utf8mb4;
 
@@ -24,6 +30,7 @@ CREATE TABLE rol (
 CREATE TABLE empleado (
   id_empleado      INT UNSIGNED NOT NULL AUTO_INCREMENT,
   id_rol           TINYINT UNSIGNED NOT NULL,            -- Desempeña (N:1, total)
+  cedula           VARCHAR(12)  NOT NULL,                -- identifica a cada empleado: no se repite
   nombre           VARCHAR(100) NOT NULL,
   telefono         VARCHAR(20)  NULL,
   usuario          VARCHAR(30)  NOT NULL,
@@ -32,8 +39,10 @@ CREATE TABLE empleado (
   eliminado        BOOLEAN      NOT NULL DEFAULT FALSE,   -- borrado lógico (si ya tiene historial)
   CONSTRAINT pk_empleado PRIMARY KEY (id_empleado),
   CONSTRAINT uq_empleado_usuario UNIQUE (usuario),
+  CONSTRAINT uq_empleado_cedula  UNIQUE (cedula),
   CONSTRAINT fk_empleado_rol FOREIGN KEY (id_rol) REFERENCES rol (id_rol),
-  CONSTRAINT ck_empleado_usuario CHECK (CHAR_LENGTH(usuario) >= 3)
+  CONSTRAINT ck_empleado_usuario CHECK (CHAR_LENGTH(usuario) >= 3),
+  CONSTRAINT ck_empleado_cedula  CHECK (REGEXP_LIKE(cedula, '^[0-9]{6,12}$'))   -- solo números
 ) ENGINE = InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -47,12 +56,15 @@ CREATE TABLE inventario_ingrediente (
   stock_actual    DECIMAL(12,3) NOT NULL DEFAULT 0,
   stock_minimo    DECIMAL(12,3) NOT NULL DEFAULT 0,
   disponible      BOOLEAN       NOT NULL DEFAULT TRUE,
-  eliminado       BOOLEAN       NOT NULL DEFAULT FALSE,  -- borrado lógico (si ya tiene historial o recetas)
   CONSTRAINT pk_inventario_ingrediente PRIMARY KEY (id_ingrediente),
   CONSTRAINT uq_ingrediente_nombre UNIQUE (nombre),
   CONSTRAINT ck_ingrediente_costo  CHECK (costo_unitario >= 0),
   CONSTRAINT ck_ingrediente_stock  CHECK (stock_actual >= 0),   -- RNF-AN1: nunca stock negativo
-  CONSTRAINT ck_ingrediente_minimo CHECK (stock_minimo >= 0)
+  CONSTRAINT ck_ingrediente_minimo CHECK (stock_minimo >= 0),
+  -- Lo que se mide en 'unidad' (panes, botellas...) solo se maneja en números enteros
+  CONSTRAINT ck_ingrediente_unidad_entera CHECK (
+      unidad_medida <> 'unidad'
+   OR (stock_actual = FLOOR(stock_actual) AND stock_minimo = FLOOR(stock_minimo)))
 ) ENGINE = InnoDB;
 
 CREATE TABLE producto (
@@ -77,13 +89,15 @@ CREATE TABLE receta (
 ) ENGINE = InnoDB;
 
 -- Se_usa_en (INVENTARIO_INGREDIENTE - RECETA, N:M) con atributo cantidad_requerida
+-- Si se elimina un ingrediente, solo se borra su renglón de la receta (CASCADE):
+-- la receta y el producto se conservan.
 CREATE TABLE receta_ingrediente (
   id_receta           INT UNSIGNED  NOT NULL,
   id_ingrediente      INT UNSIGNED  NOT NULL,
   cantidad_requerida  DECIMAL(12,3) NOT NULL,
   CONSTRAINT pk_receta_ingrediente PRIMARY KEY (id_receta, id_ingrediente),
   CONSTRAINT fk_ri_receta      FOREIGN KEY (id_receta)      REFERENCES receta (id_receta) ON DELETE CASCADE,
-  CONSTRAINT fk_ri_ingrediente FOREIGN KEY (id_ingrediente) REFERENCES inventario_ingrediente (id_ingrediente),
+  CONSTRAINT fk_ri_ingrediente FOREIGN KEY (id_ingrediente) REFERENCES inventario_ingrediente (id_ingrediente) ON DELETE CASCADE,
   CONSTRAINT ck_ri_cantidad CHECK (cantidad_requerida > 0)
 ) ENGINE = InnoDB;
 
@@ -141,12 +155,12 @@ CREATE TABLE proveedor_ingrediente (
 
 CREATE TABLE compra (
   id_compra     INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  id_proveedor  INT UNSIGNED NOT NULL,                   -- Suministra
+  id_proveedor  INT UNSIGNED NULL,                       -- Suministra (NULL si el proveedor se eliminó)
   id_empleado   INT UNSIGNED NOT NULL,                   -- Asienta
   fecha_hora    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   total         DECIMAL(14,2) NOT NULL DEFAULT 0,        -- derivado: lo mantiene un trigger
   CONSTRAINT pk_compra PRIMARY KEY (id_compra),
-  CONSTRAINT fk_compra_proveedor FOREIGN KEY (id_proveedor) REFERENCES proveedor (id_proveedor),
+  CONSTRAINT fk_compra_proveedor FOREIGN KEY (id_proveedor) REFERENCES proveedor (id_proveedor) ON DELETE SET NULL,
   CONSTRAINT fk_compra_empleado  FOREIGN KEY (id_empleado)  REFERENCES empleado (id_empleado),
   CONSTRAINT ck_compra_total CHECK (total >= 0),
   INDEX ix_compra_fecha (fecha_hora)
@@ -156,13 +170,13 @@ CREATE TABLE compra (
 CREATE TABLE detalle_compra (
   id_compra       INT UNSIGNED      NOT NULL,
   id_detalle      SMALLINT UNSIGNED NOT NULL,
-  id_ingrediente  INT UNSIGNED      NOT NULL,            -- Abastece
+  id_ingrediente  INT UNSIGNED      NULL,                -- Abastece (NULL si el ingrediente se eliminó)
   cantidad        DECIMAL(12,3)     NOT NULL,
   costo_unitario  DECIMAL(12,4)     NOT NULL,
   subtotal        DECIMAL(14,2) GENERATED ALWAYS AS (cantidad * costo_unitario) STORED,
   CONSTRAINT pk_detalle_compra PRIMARY KEY (id_compra, id_detalle),
   CONSTRAINT fk_dc_compra      FOREIGN KEY (id_compra)      REFERENCES compra (id_compra),
-  CONSTRAINT fk_dc_ingrediente FOREIGN KEY (id_ingrediente) REFERENCES inventario_ingrediente (id_ingrediente),
+  CONSTRAINT fk_dc_ingrediente FOREIGN KEY (id_ingrediente) REFERENCES inventario_ingrediente (id_ingrediente) ON DELETE SET NULL,
   CONSTRAINT ck_dc_cantidad CHECK (cantidad > 0),
   CONSTRAINT ck_dc_costo    CHECK (costo_unitario >= 0)
 ) ENGINE = InnoDB;
@@ -172,7 +186,7 @@ CREATE TABLE detalle_compra (
 -- ---------------------------------------------------------------------
 CREATE TABLE movimiento_inventario (
   id_movimiento   BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  id_ingrediente  INT UNSIGNED  NOT NULL,                -- Actualiza
+  id_ingrediente  INT UNSIGNED  NULL,                    -- Actualiza (NULL si el ingrediente se eliminó)
   id_empleado     INT UNSIGNED  NOT NULL,                -- Realiza
   id_venta        INT UNSIGNED  NULL,                    -- Origina (parcial)
   id_compra       INT UNSIGNED  NULL,                    -- Causa (parcial)
@@ -181,7 +195,7 @@ CREATE TABLE movimiento_inventario (
   motivo          VARCHAR(200)  NULL,
   fecha_hora      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT pk_movimiento_inventario PRIMARY KEY (id_movimiento),
-  CONSTRAINT fk_mov_ingrediente FOREIGN KEY (id_ingrediente) REFERENCES inventario_ingrediente (id_ingrediente),
+  CONSTRAINT fk_mov_ingrediente FOREIGN KEY (id_ingrediente) REFERENCES inventario_ingrediente (id_ingrediente) ON DELETE SET NULL,
   CONSTRAINT fk_mov_empleado    FOREIGN KEY (id_empleado)    REFERENCES empleado (id_empleado),
   CONSTRAINT fk_mov_venta       FOREIGN KEY (id_venta)       REFERENCES venta (id_venta),
   CONSTRAINT fk_mov_compra      FOREIGN KEY (id_compra)      REFERENCES compra (id_compra),
@@ -203,13 +217,9 @@ CREATE TABLE alerta_stock (
   stock_momento   DECIMAL(12,3) NOT NULL,
   estado          ENUM('pendiente', 'atendida') NOT NULL DEFAULT 'pendiente',
   fecha_atencion  DATETIME      NULL,
-  -- RF-BN8: a lo sumo UNA alerta pendiente por ingrediente, garantizado por el motor.
-  -- La columna vale id_ingrediente si está pendiente y NULL si no (UNIQUE admite varios NULL).
-  id_ingrediente_pendiente INT UNSIGNED
-      GENERATED ALWAYS AS (IF(estado = 'pendiente', id_ingrediente, NULL)) STORED,
   CONSTRAINT pk_alerta_stock PRIMARY KEY (id_alerta),
-  CONSTRAINT fk_alerta_ingrediente FOREIGN KEY (id_ingrediente) REFERENCES inventario_ingrediente (id_ingrediente),
-  CONSTRAINT uq_alerta_pendiente UNIQUE (id_ingrediente_pendiente),
+  -- Si se elimina el ingrediente, sus alertas ya no sirven y se borran con él
+  CONSTRAINT fk_alerta_ingrediente FOREIGN KEY (id_ingrediente) REFERENCES inventario_ingrediente (id_ingrediente) ON DELETE CASCADE,
   CONSTRAINT ck_alerta_atencion CHECK (
       (estado = 'pendiente' AND fecha_atencion IS NULL)
    OR (estado = 'atendida'  AND fecha_atencion IS NOT NULL))

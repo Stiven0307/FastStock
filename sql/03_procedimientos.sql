@@ -107,10 +107,24 @@ BEGIN
                       cantidad       DECIMAL(12,3) PATH '$.cantidad',
                       costo_unitario DECIMAL(12,4) PATH '$.costo_unitario')) j
                LEFT JOIN inventario_ingrediente i ON i.id_ingrediente = j.id_ingrediente
-              WHERE i.id_ingrediente IS NULL OR i.eliminado = TRUE
+              WHERE i.id_ingrediente IS NULL
                  OR j.cantidad IS NULL OR j.cantidad <= 0
                  OR j.costo_unitario IS NULL OR j.costo_unitario < 0) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La compra tiene un ingrediente inexistente, una cantidad o un costo inválido';
+  END IF;
+
+  -- Lo que se mide en 'unidad' se compra en números enteros (no 0.1 botellas)
+  SET v_msg = (
+    SELECT LEFT(CONCAT(i.nombre, ' se mide en unidades: la cantidad debe ser un número entero'), 128)
+      FROM JSON_TABLE(p_items, '$[*]' COLUMNS (
+             id_ingrediente INT           PATH '$.id_ingrediente',
+             cantidad       DECIMAL(12,3) PATH '$.cantidad')) j
+      JOIN inventario_ingrediente i ON i.id_ingrediente = j.id_ingrediente
+     WHERE i.unidad_medida = 'unidad' AND j.cantidad <> FLOOR(j.cantidad)
+     LIMIT 1);
+
+  IF v_msg IS NOT NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
   END IF;
 
   -- Cada ingrediente debe ser uno de los que ofrece ese proveedor (tabla proveedor_ingrediente)
@@ -162,6 +176,7 @@ CREATE PROCEDURE sp_ajustar_stock(
 )
 BEGIN
   DECLARE v_stock    DECIMAL(12,3);
+  DECLARE v_unidad   VARCHAR(10);
   DECLARE v_cantidad DECIMAL(12,3);
   DECLARE v_msg      VARCHAR(128);
 
@@ -188,14 +203,17 @@ BEGIN
   START TRANSACTION;
 
     -- Bloquea la fila para que nadie cambie el stock mientras ajustamos
-    SELECT stock_actual INTO v_stock
+    SELECT stock_actual, unidad_medida INTO v_stock, v_unidad
       FROM inventario_ingrediente
      WHERE id_ingrediente = p_id_ingrediente
        FOR UPDATE;
 
-    IF v_stock IS NULL OR EXISTS (SELECT 1 FROM inventario_ingrediente
-                                   WHERE id_ingrediente = p_id_ingrediente AND eliminado = TRUE) THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El ingrediente no existe o fue eliminado';
+    IF v_stock IS NULL THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El ingrediente no existe';
+    END IF;
+
+    IF v_unidad = 'unidad' AND v_cantidad <> FLOOR(v_cantidad) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Este ingrediente se mide en unidades: la cantidad debe ser un número entero';
     END IF;
 
     IF v_stock + v_cantidad < 0 THEN
@@ -217,6 +235,7 @@ END$$
 
 -- ---------------------------------------------------------------------
 -- RF-BN1: crear un ingrediente con su stock inicial (queda como ajuste)
+-- y los proveedores que lo venden, p. ej. '[1, 6]'
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_crear_ingrediente(
   IN p_id_empleado   INT UNSIGNED,
@@ -224,7 +243,8 @@ CREATE PROCEDURE sp_crear_ingrediente(
   IN p_unidad        VARCHAR(10),
   IN p_costo         DECIMAL(12,4),
   IN p_stock_inicial DECIMAL(12,3),
-  IN p_stock_minimo  DECIMAL(12,3)
+  IN p_stock_minimo  DECIMAL(12,3),
+  IN p_proveedores   JSON
 )
 BEGIN
   DECLARE v_id INT UNSIGNED;
@@ -237,6 +257,22 @@ BEGIN
 
   CALL sp_validar_empleado(p_id_empleado);
 
+  IF p_unidad = 'unidad'
+     AND (p_stock_inicial <> FLOOR(p_stock_inicial) OR p_stock_minimo <> FLOOR(p_stock_minimo)) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Un ingrediente que se mide en unidades solo admite cantidades enteras';
+  END IF;
+
+  IF p_proveedores IS NULL OR JSON_LENGTH(p_proveedores) = 0 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Debe elegir al menos un proveedor que venda el ingrediente';
+  END IF;
+
+  IF EXISTS (SELECT 1
+               FROM JSON_TABLE(p_proveedores, '$[*]' COLUMNS (id_proveedor INT PATH '$')) j
+               LEFT JOIN proveedor pr ON pr.id_proveedor = j.id_proveedor
+              WHERE pr.id_proveedor IS NULL) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Uno de los proveedores elegidos no existe';
+  END IF;
+
   START TRANSACTION;
 
     INSERT INTO inventario_ingrediente (nombre, unidad_medida, costo_unitario, stock_actual, stock_minimo)
@@ -248,59 +284,22 @@ BEGIN
       VALUES (v_id, p_id_empleado, 'ajuste', p_stock_inicial, 'Stock inicial');
     END IF;
 
+    -- Qué proveedores lo venden (DISTINCT por si se repite alguno)
+    INSERT INTO proveedor_ingrediente (id_proveedor, id_ingrediente)
+    SELECT DISTINCT j.id_proveedor, v_id
+      FROM JSON_TABLE(p_proveedores, '$[*]' COLUMNS (id_proveedor INT PATH '$')) j;
+
   COMMIT;
 
   SELECT v_id AS id_ingrediente;
 END$$
 
 -- ---------------------------------------------------------------------
--- Eliminar un ingrediente
---   * Si nunca se usó (sin movimientos, recetas, compras ni alertas) se
---     borra de verdad con DELETE.
---   * Si ya tiene historial, las llaves foráneas impiden el DELETE
---     (error 1451). En ese caso se hace un BORRADO LÓGICO: se marca
---     eliminado = TRUE, así el historial se conserva. Los productos cuya
---     receta lo use ya no se pueden vender (lo valida el trigger de ventas).
--- Devuelve 'eliminado' o 'eliminado_logico'.
--- ---------------------------------------------------------------------
-CREATE PROCEDURE sp_eliminar_ingrediente(IN p_id_ingrediente INT UNSIGNED)
-BEGIN
-  DECLARE v_tiene_historial BOOLEAN DEFAULT FALSE;
-
-  -- 1451 = "no se puede borrar: otra tabla lo referencia"
-  DECLARE CONTINUE HANDLER FOR 1451 SET v_tiene_historial = TRUE;
-  DECLARE EXIT HANDLER FOR SQLEXCEPTION
-  BEGIN
-    ROLLBACK;
-    RESIGNAL;
-  END;
-
-  IF NOT EXISTS (SELECT 1 FROM inventario_ingrediente
-                  WHERE id_ingrediente = p_id_ingrediente AND eliminado = FALSE) THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El ingrediente no existe o ya fue eliminado';
-  END IF;
-
-  START TRANSACTION;
-
-    DELETE FROM inventario_ingrediente WHERE id_ingrediente = p_id_ingrediente;
-
-    IF v_tiene_historial THEN
-      UPDATE inventario_ingrediente SET eliminado = TRUE WHERE id_ingrediente = p_id_ingrediente;
-      -- Ya no tiene sentido reabastecerlo
-      UPDATE alerta_stock SET estado = 'atendida', fecha_atencion = NOW()
-       WHERE id_ingrediente = p_id_ingrediente AND estado = 'pendiente';
-      DELETE FROM proveedor_ingrediente WHERE id_ingrediente = p_id_ingrediente;
-    END IF;
-
-  COMMIT;
-
-  SELECT IF(v_tiene_historial, 'eliminado_logico', 'eliminado') AS resultado;
-END$$
-
--- ---------------------------------------------------------------------
--- Eliminar un empleado: igual que con los ingredientes. Si ya registró
--- ventas, compras o movimientos, se conserva para la trazabilidad y solo
--- se marca como eliminado (y deja de poder iniciar sesión).
+-- Eliminar un empleado. Si ya registró ventas, compras o movimientos, se
+-- conserva para la trazabilidad y solo se marca como eliminado (y deja de
+-- poder iniciar sesión). Si nunca hizo nada, se borra de verdad.
+-- (Los ingredientes y proveedores se borran directamente con DELETE:
+--  ver las llaves foráneas en 01_esquema.sql)
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_eliminar_empleado(IN p_id_empleado INT UNSIGNED)
 BEGIN

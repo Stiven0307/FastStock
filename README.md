@@ -99,15 +99,18 @@ scripts/generar_hash.py       genera el hash de una contraseña
 
 | Requerimiento | Dónde |
 |---|---|
-| RF-BN1 Ingredientes | tabla `inventario_ingrediente`, `sp_crear_ingrediente`, pantalla *Ingredientes* |
+| RF-BN1 Ingredientes | tabla `inventario_ingrediente`, `sp_crear_ingrediente` (recibe también los proveedores que lo venden), pantalla *Ingredientes* |
+| Cantidades enteras | lo que se mide en `unidad` (panes, botellas) solo admite enteros: `CHECK ck_ingrediente_unidad_entera`, triggers `trg_receta_ingrediente_*` y validación en `sp_registrar_compra`, `sp_ajustar_stock`, `sp_crear_ingrediente` |
 | RF-BN2 / RF-BN3 Productos y recetas | `producto`, `receta` (1:1 por `UNIQUE`), `receta_ingrediente` (N:M); se guardan en una transacción |
 | RF-BN4 / RF-BN5 Venta y totales | `sp_registrar_venta` (renglones en JSON); `precio_unitario` copiado del producto; `subtotal` es columna generada; el trigger acumula `venta.total` |
 | RF-BN6 Descuento automático | trigger `trg_detalle_venta_descontar` |
 | RF-BN7 Rechazo si falta stock | trigger `trg_detalle_venta_validar` + `ROLLBACK` del procedimiento: se cancela **toda** la venta y se informa el ingrediente que falta |
-| RF-BN8 Alertas sin duplicar | triggers `trg_ingrediente_alerta_*` + índice `UNIQUE` sobre `id_ingrediente_pendiente` (el motor impide dos alertas pendientes del mismo ingrediente) |
+| RF-BN8 Alertas sin duplicar | triggers `trg_ingrediente_alerta_*`: solo crean una alerta si el ingrediente no tiene otra pendiente |
 | RF-BN9 Gestión de alertas | pantalla *Alertas*; el auxiliar solo tiene `UPDATE (estado, fecha_atencion)` |
 | RF-BN10 / RF-BN11 Proveedores y compras | `proveedor`, `proveedor_ingrediente` (qué vende cada uno), `sp_registrar_compra` (rechaza comprarle a un proveedor algo que no vende), trigger `trg_detalle_compra_ingresar` (suma stock y fija el costo vigente) |
-| Eliminar ingredientes y empleados | `sp_eliminar_ingrediente`, `sp_eliminar_empleado`: borran de verdad si no hay historial; si lo hay, hacen borrado lógico (`eliminado = TRUE`). Un producto cuya receta usa un ingrediente eliminado no se puede vender |
+| Eliminar ingredientes y proveedores | `DELETE` definitivo (no se pueden restaurar). Las llaves foráneas hacen el resto: `ON DELETE CASCADE` borra su renglón de las recetas, lo que vende cada proveedor y las alertas; `ON DELETE SET NULL` conserva compras y movimientos, que se muestran como "(ingrediente eliminado)" / "(proveedor eliminado)". Las recetas y productos **no** se borran |
+| Eliminar empleados | `sp_eliminar_empleado`: borra de verdad si no tiene historial; si registró ventas o compras hace borrado lógico (`eliminado = TRUE`) y ya no puede entrar |
+| Cédula de empleados | columna `cedula` con `UNIQUE uq_empleado_cedula` (no hay dos empleados iguales) y `CHECK` de solo números |
 | Eliminar recetas | `DELETE FROM receta` (sus ingredientes caen por `ON DELETE CASCADE`); el producto queda sin receta y no se puede vender hasta tener una nueva |
 | RF-BN12 Autenticación | `auth.py`; consulta hecha con el usuario MySQL `fs_login` (solo lectura) |
 | RF-BN13 Movimientos | `movimiento_inventario`, con `CHECK` de coherencia tipo/origen/signo; no se puede editar ni borrar (triggers) |

@@ -7,10 +7,11 @@
 {% block contenido %}
 <div class="tabla-contenedor">
   <table class="table table-hover align-middle">
-    <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Teléfono</th><th class="num">Ventas</th><th>Estado</th><th></th></tr></thead>
+    <thead><tr><th>Cédula</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Teléfono</th><th class="num">Ventas</th><th>Estado</th><th></th></tr></thead>
     <tbody>
     {% for e in empleados %}
       <tr class="{{ 'text-secondary' if not e.activo }}">
+        <td class="tabular">{{ e.cedula }}</td>
         <td class="fw-semibold">{{ e.nombre }}</td>
         <td><code>{{ e.usuario }}</code></td>
         <td><span class="badge-suave badge-marca">{{ nombres_rol.get(e.rol, e.rol) }}</span></td>

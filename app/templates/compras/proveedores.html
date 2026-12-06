@@ -30,7 +30,15 @@
         <td class="num">{{ p.compras }}</td>
         <td>{{ (p.ultima_compra | fecha_hora) if p.ultima_compra else '—' }}</td>
         {% if puede('administrador') %}
-          <td class="text-end"><a class="btn btn-sm btn-light border" href="{{ url_for('compras.editar_proveedor', id_proveedor=p.id_proveedor) }}"><i class="bi bi-pencil"></i></a></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-light border" title="Editar"
+               href="{{ url_for('compras.editar_proveedor', id_proveedor=p.id_proveedor) }}"><i class="bi bi-pencil"></i></a>
+            <form class="d-inline" method="post"
+                  action="{{ url_for('compras.eliminar_proveedor', id_proveedor=p.id_proveedor) }}"
+                  data-confirmar="¿Eliminar {{ p.nombre }} definitivamente? No se puede deshacer. Las compras que se le hicieron se conservan en el historial.">
+              <button class="btn btn-sm btn-light border text-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
         {% endif %}
       </tr>
     {% else %}

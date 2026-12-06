@@ -12,7 +12,7 @@
     </div>
     <div class="col-md-4">
       <label class="form-label fw-semibold">Unidad de medida</label>
-      <select class="form-select" name="unidad_medida">
+      <select class="form-select" name="unidad_medida" id="unidad">
         {% for u in unidades %}
           <option value="{{ u }}" {{ 'selected' if ingrediente and ingrediente.unidad_medida == u }}>{{ u }}</option>
         {% endfor %}
@@ -21,13 +21,13 @@
     <div class="col-md-4">
       <label class="form-label fw-semibold">Costo por unidad ($)</label>
       <input class="form-control" name="costo_unitario" type="number" step="0.0001" min="0" required
-             value="{{ (ingrediente.costo_unitario | float) if ingrediente else '' }}">
+             value="{{ ((ingrediente.costo_unitario | int) if ingrediente.costo_unitario == (ingrediente.costo_unitario | int) else (ingrediente.costo_unitario | float)) if ingrediente else '' }}">
       <div class="form-text">Por g, ml o unidad. Se actualiza con cada compra.</div>
     </div>
     {% if not ingrediente %}
     <div class="col-md-4">
       <label class="form-label fw-semibold">Stock inicial</label>
-      <input class="form-control" name="stock_actual" type="number" step="0.001" min="0" value="0" required>
+      <input class="form-control cantidad-ingrediente" name="stock_actual" type="number" step="0.001" min="0" value="0" required>
     </div>
     {% else %}
     <div class="col-md-4">
@@ -37,8 +37,28 @@
     {% endif %}
     <div class="col-md-4">
       <label class="form-label fw-semibold">Stock mínimo</label>
-      <input class="form-control" name="stock_minimo" type="number" step="0.001" min="0" required
-             value="{{ (ingrediente.stock_minimo | float) if ingrediente else '' }}">
+      <input class="form-control cantidad-ingrediente" name="stock_minimo" type="number" step="0.001" min="0" required
+             value="{{ ((ingrediente.stock_minimo | int) if ingrediente.stock_minimo == (ingrediente.stock_minimo | int) else (ingrediente.stock_minimo | float)) if ingrediente else '' }}">
+    </div>
+    <div class="col-12 form-text mt-1" id="aviso-entero" hidden>
+      <i class="bi bi-info-circle"></i> En «unidad» (panes, botellas…) las cantidades son enteras.
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold">Proveedores que lo venden</label>
+      <div class="row g-2">
+        {% for p in proveedores %}
+          <div class="col-sm-6 col-md-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="proveedores" value="{{ p.id_proveedor }}"
+                     id="prov-{{ p.id_proveedor }}" {{ 'checked' if p.id_proveedor in seleccionados }}>
+              <label class="form-check-label" for="prov-{{ p.id_proveedor }}">{{ p.nombre }}</label>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12 text-secondary">No hay proveedores: primero crea uno en Proveedores.</div>
+        {% endfor %}
+      </div>
+      <div class="form-text">Solo se le podrá comprar este ingrediente a los proveedores marcados.</div>
     </div>
     {% if ingrediente %}
     <div class="col-12">
@@ -54,4 +74,18 @@
     <a class="btn btn-light border" href="{{ url_for('inventario.ingredientes') }}">Cancelar</a>
   </div>
 </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Si la unidad es "unidad", el stock inicial y el mínimo solo aceptan enteros
+  const unidad = document.getElementById("unidad");
+  function ajustarPaso() {
+    const entero = unidad.value === "unidad";
+    document.querySelectorAll(".cantidad-ingrediente").forEach((c) => { c.step = entero ? "1" : "0.001"; });
+    document.getElementById("aviso-entero").hidden = !entero;
+  }
+  unidad.addEventListener("change", ajustarPaso);
+  ajustarPaso();
+</script>
 {% endblock %}

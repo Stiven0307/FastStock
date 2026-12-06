@@ -26,17 +26,14 @@ def proveedores():
         """SELECT pi.id_proveedor, i.nombre
              FROM proveedor_ingrediente pi
              JOIN inventario_ingrediente i ON i.id_ingrediente = pi.id_ingrediente
-            WHERE i.eliminado = FALSE ORDER BY i.nombre"""
+            ORDER BY i.nombre"""
     ):
         ofrece.setdefault(fila["id_proveedor"], []).append(fila["nombre"])
     return render_template("compras/proveedores.html", proveedores=filas, ofrece=ofrece)
 
 
 def _ingredientes_activos():
-    return db.consultar(
-        "SELECT id_ingrediente, nombre, unidad_medida FROM inventario_ingrediente "
-        "WHERE eliminado = FALSE ORDER BY nombre"
-    )
+    return db.consultar("SELECT id_ingrediente, nombre, unidad_medida FROM inventario_ingrediente ORDER BY nombre")
 
 
 def _guardar_proveedor(id_proveedor=None):
@@ -91,6 +88,32 @@ def editar_proveedor(id_proveedor):
                            ingredientes=_ingredientes_activos(), seleccionados=seleccionados)
 
 
+@bp.route("/proveedores/<int:id_proveedor>/eliminar", methods=["POST"])
+@rol_requerido(ADMIN)
+def eliminar_proveedor(id_proveedor):
+    proveedor = db.consultar_uno("SELECT nombre FROM proveedor WHERE id_proveedor = %s", (id_proveedor,))
+    if proveedor is None:
+        flash("Ese proveedor no existe.", "warning")
+        return redirect(url_for("compras.proveedores"))
+
+    # Borrado definitivo. proveedor_ingrediente se borra con él (CASCADE) y las
+    # compras que se le hicieron se conservan con id_proveedor en NULL (SET NULL).
+    db.ejecutar("DELETE FROM proveedor WHERE id_proveedor = %s", (id_proveedor,))
+
+    # Ingredientes que se quedaron sin nadie que los venda
+    huerfanos = db.consultar(
+        """SELECT i.nombre FROM inventario_ingrediente i
+            WHERE NOT EXISTS (SELECT 1 FROM proveedor_ingrediente pi WHERE pi.id_ingrediente = i.id_ingrediente)
+            ORDER BY i.nombre"""
+    )
+    mensaje = f"Proveedor «{proveedor['nombre']}» eliminado definitivamente."
+    if huerfanos:
+        mensaje += (" Estos ingredientes quedaron sin proveedor (asígnales uno al editarlos): "
+                    + ", ".join(f["nombre"] for f in huerfanos) + ".")
+    flash(mensaje, "success" if not huerfanos else "warning")
+    return redirect(url_for("compras.proveedores"))
+
+
 # ---------------------------------------------------------------------
 # Compras
 # ---------------------------------------------------------------------
@@ -98,10 +121,11 @@ def editar_proveedor(id_proveedor):
 @rol_requerido(ADMIN, AUXILIAR)
 def lista():
     compras = db.consultar(
-        """SELECT c.id_compra, c.fecha_hora, c.total, p.nombre AS proveedor, e.nombre AS empleado,
+        """SELECT c.id_compra, c.fecha_hora, c.total, e.nombre AS empleado,
+                  COALESCE(p.nombre, '(proveedor eliminado)') AS proveedor,
                   (SELECT COUNT(*) FROM detalle_compra d WHERE d.id_compra = c.id_compra) AS renglones
              FROM compra c
-             JOIN proveedor p ON p.id_proveedor = c.id_proveedor
+             LEFT JOIN proveedor p ON p.id_proveedor = c.id_proveedor  -- NULL si se eliminó
              JOIN empleado e  ON e.id_empleado  = c.id_empleado
             ORDER BY c.id_compra DESC LIMIT 200"""
     )
@@ -142,8 +166,7 @@ def nueva():
             ORDER BY p.nombre"""
     )
     ingredientes = db.consultar(
-        "SELECT id_ingrediente, nombre, unidad_medida, costo_unitario FROM inventario_ingrediente "
-        "WHERE eliminado = FALSE ORDER BY nombre"
+        "SELECT id_ingrediente, nombre, unidad_medida, costo_unitario FROM inventario_ingrediente ORDER BY nombre"
     )
     return render_template("compras/nueva.html", proveedores=proveedores, ingredientes=ingredientes,
                            proveedor_elegido=request.args.get("proveedor", type=int))
@@ -153,9 +176,9 @@ def nueva():
 @rol_requerido(ADMIN, AUXILIAR)
 def detalle(id_compra):
     compra = db.consultar_uno(
-        """SELECT c.*, p.nombre AS proveedor, e.nombre AS empleado
+        """SELECT c.*, COALESCE(p.nombre, '(proveedor eliminado)') AS proveedor, e.nombre AS empleado
              FROM compra c
-             JOIN proveedor p ON p.id_proveedor = c.id_proveedor
+             LEFT JOIN proveedor p ON p.id_proveedor = c.id_proveedor
              JOIN empleado e  ON e.id_empleado  = c.id_empleado
             WHERE c.id_compra = %s""",
         (id_compra,),
@@ -164,8 +187,9 @@ def detalle(id_compra):
         flash("Esa compra no existe.", "warning")
         return redirect(url_for("compras.lista"))
     renglones = db.consultar(
-        """SELECT d.*, i.nombre AS ingrediente, i.unidad_medida
-             FROM detalle_compra d JOIN inventario_ingrediente i ON i.id_ingrediente = d.id_ingrediente
+        """SELECT d.*, COALESCE(i.nombre, '(ingrediente eliminado)') AS ingrediente,
+                  COALESCE(i.unidad_medida, '') AS unidad_medida
+             FROM detalle_compra d LEFT JOIN inventario_ingrediente i ON i.id_ingrediente = d.id_ingrediente
             WHERE d.id_compra = %s ORDER BY d.id_detalle""",
         (id_compra,),
     )

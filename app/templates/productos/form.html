@@ -7,11 +7,8 @@
 {% macro opciones(seleccionado=None) %}
   <option value="">Selecciona un ingrediente…</option>
   {% for i in ingredientes %}
-    {% if not i.eliminado or seleccionado == i.id_ingrediente %}
-      <option value="{{ i.id_ingrediente }}" {{ 'selected' if seleccionado == i.id_ingrediente }}>
-        {{ i.nombre }} ({{ i.unidad_medida }}){{ ' · ELIMINADO, quítalo' if i.eliminado }}
-      </option>
-    {% endif %}
+    <option value="{{ i.id_ingrediente }}" data-unidad="{{ i.unidad_medida }}"
+            {{ 'selected' if seleccionado == i.id_ingrediente }}>{{ i.nombre }} ({{ i.unidad_medida }})</option>
   {% endfor %}
 {% endmacro %}
 
