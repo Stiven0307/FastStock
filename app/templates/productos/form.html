@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titulo %}{{ producto.nombre if producto else 'Nuevo producto' }}{% endblock %}
 {% block encabezado %}{{ 'Editar producto' if producto else 'Nuevo producto' }}{% endblock %}
-{% block subtitulo %}Producto y receta se guardan juntos en una sola transacción.{% endblock %}
+{% block subtitulo %}{% endblock %}
 
 {% block contenido %}
 {% macro opciones(seleccionado=None) %}

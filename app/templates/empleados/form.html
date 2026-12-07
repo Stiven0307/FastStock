@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titulo %}{{ empleado.nombre if empleado else 'Nuevo empleado' }}{% endblock %}
 {% block encabezado %}{{ 'Editar empleado' if empleado else 'Nuevo empleado' }}{% endblock %}
-{% block subtitulo %}La contraseña se guarda como hash, nunca en texto plano.{% endblock %}
+{% block subtitulo %}La contraseña se guarda como hash.{% endblock %}
 
 {% block contenido %}
 <form class="tarjeta" method="post" style="max-width: 720px;" autocomplete="off">
