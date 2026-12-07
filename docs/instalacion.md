@@ -1,9 +1,5 @@
 # Guía de instalación de FastStock (Windows)
 
-Paso a paso para dejar el proyecto corriendo en un computador nuevo.
-Se hace **una sola vez**; después basta con la sección 5 ("Uso diario").
-
----
 
 ## 1. Instalar los programas (solo la primera vez)
 
@@ -46,14 +42,14 @@ cd ProyectoBD
 ```powershell
 Copy-Item .env.example .env
 ```
-El `.env` tiene las contraseñas de desarrollo. No se sube a GitHub; cada uno tiene su copia.
+El `.env` tiene las contraseñas de desarrollo. 
 
 ### 3.2 Encender MySQL
 Con Docker Desktop abierto:
 ```powershell
 docker compose up -d
 ```
-La primera vez descarga la imagen de MySQL (unos 200 MB, tarda un par de minutos). Después crea la base y ejecuta en orden los scripts de la carpeta `sql/`.
+La primera vez descarga la imagen de MySQL. Después crea la base y ejecuta en orden los scripts de la carpeta `sql/`.
 
 ### 3.3 Comprobar que quedó bien
 ```powershell
@@ -109,7 +105,7 @@ Para detener la app: `Ctrl + C` en la terminal.
    docker compose up -d
    .venv\Scripts\python run.py
    ```
-3. Si `git pull` trajo cambios en `sql/` → reconstruir la base (sección 6). **Obligatorio después de la actualización de cédulas, proveedores y borrado definitivo:** sin esto la app falla porque la base vieja no tiene la columna `cedula`.
+3. Si `git pull` trajo cambios en `sql/` → reconstruir la base . **Obligatorio después de la actualización de cédulas, proveedores y borrado definitivo:** sin esto la app falla porque la base vieja no tiene la columna `cedula`.
 4. Si trajo cambios en `requirements.txt` → repetir el paso 4.2.
 
 ---
@@ -137,19 +133,4 @@ Dentro de MySQL: `SHOW TABLES;`, `SELECT * FROM inventario_ingrediente;`, `DESCR
 
 **Con MySQL Workbench o DBeaver:** nueva conexión con host `127.0.0.1`, puerto **3307**, usuario `root`, contraseña `root_faststock`, base `faststock`.
 
----
 
-## 8. Problemas comunes
-
-| Síntoma | Solución |
-|---|---|
-| `error during connect ... dockerDesktopLinuxEngine` | Docker Desktop no está abierto. Abrirlo y esperar "Engine running". |
-| `Bind for 0.0.0.0:3307 failed: port is already allocated` | Otro programa usa el puerto 3307. En `.env` cambiar **las dos** líneas `MYSQL_PORT` y `DB_PORT` a otro número (p. ej. 3308) y repetir `docker compose up -d`. |
-| La página dice "No hay conexión con la base de datos" | El contenedor está apagado: `docker compose up -d`. |
-| La página dice "MySQL rechazó el usuario de la aplicación" | Falta el `.env` o no coincide con `.env.example`. Volver a copiarlo (paso 3.1). |
-| Error de un `.sql` en `docker logs` | Corregir el script y reconstruir (sección 6). |
-| `python` no se reconoce | Reinstalar Python marcando "Add python.exe to PATH". |
-| `No module named flask` | Usar `.venv\Scripts\python` (no `python` solo) o repetir el paso 4.2. |
-| La página se ve sin estilos | Bootstrap se carga de internet: revisar la conexión. |
-| Cambié un `.sql` y no se refleja | Los scripts no se vuelven a ejecutar solos: sección 6. |
-| Puerto 5000 ocupado | Otra ventana ya tiene la app corriendo; cerrarla con `Ctrl + C`. |
