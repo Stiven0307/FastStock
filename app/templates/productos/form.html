@@ -40,7 +40,7 @@
           <div class="fila-dinamica fila-receta">
             <select class="form-select" name="id_ingrediente">{{ opciones(r.id_ingrediente) }}</select>
             <input class="form-control" name="cantidad_requerida" type="number" step="0.001" min="0.001"
-                   value="{{ r.cantidad_requerida | float }}" placeholder="Cantidad">
+                   value="{{ r.cantidad_requerida | numero_campo }}" placeholder="Cantidad">
             <button type="button" class="btn btn-light border" data-quitar-fila aria-label="Quitar"><i class="bi bi-x-lg"></i></button>
           </div>
         {% endfor %}

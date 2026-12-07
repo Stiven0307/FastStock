@@ -70,6 +70,13 @@ def cantidad(valor):
     return _formato_colombiano(texto_num)
 
 
+def numero_campo(valor):
+    """Número para un <input type="number">: sin ceros sobrantes (150.000 -> 150, 22.5000 -> 22.5)."""
+    if valor is None:
+        return ""
+    return f"{float(valor):.4f}".rstrip("0").rstrip(".")
+
+
 def fecha_hora(valor):
     if isinstance(valor, datetime):
         return valor.strftime("%d/%m/%Y %I:%M %p").replace("AM", "a. m.").replace("PM", "p. m.")
@@ -82,6 +89,7 @@ def registrar_filtros(app):
     app.add_template_filter(pesos)
     app.add_template_filter(cantidad)
     app.add_template_filter(fecha_hora)
+    app.add_template_filter(numero_campo)
 
 
 # ---------------------------------------------------------------------

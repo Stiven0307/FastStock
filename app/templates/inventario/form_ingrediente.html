@@ -21,7 +21,7 @@
     <div class="col-md-4">
       <label class="form-label fw-semibold">Costo por unidad ($)</label>
       <input class="form-control" name="costo_unitario" type="number" step="0.0001" min="0" required
-             value="{{ ((ingrediente.costo_unitario | int) if ingrediente.costo_unitario == (ingrediente.costo_unitario | int) else (ingrediente.costo_unitario | float)) if ingrediente else '' }}">
+             value="{{ (ingrediente.costo_unitario | numero_campo) if ingrediente else "" }}">
       <div class="form-text">Por g, ml o unidad. Se actualiza con cada compra.</div>
     </div>
     {% if not ingrediente %}
@@ -38,7 +38,7 @@
     <div class="col-md-4">
       <label class="form-label fw-semibold">Stock mínimo</label>
       <input class="form-control cantidad-ingrediente" name="stock_minimo" type="number" step="0.001" min="0" required
-             value="{{ ((ingrediente.stock_minimo | int) if ingrediente.stock_minimo == (ingrediente.stock_minimo | int) else (ingrediente.stock_minimo | float)) if ingrediente else '' }}">
+             value="{{ (ingrediente.stock_minimo | numero_campo) if ingrediente else "" }}">
     </div>
     <div class="col-12 form-text mt-1" id="aviso-entero" hidden>
       <i class="bi bi-info-circle"></i> En «unidad» (panes, botellas…) las cantidades son enteras.

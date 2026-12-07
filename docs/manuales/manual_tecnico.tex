@@ -10,6 +10,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
 \usepackage[scaled]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 \usepackage[margin=2.54cm,headheight=15pt]{geometry}
@@ -57,6 +58,7 @@
 \fancypagestyle{portada}{\fancyhf{}\fancyhead[R]{\small\thepage}}
 
 \setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 
@@ -94,7 +96,7 @@
 % =====================================================================
 %  PORTADA (normas APA 7, trabajo de estudiantes)
 % =====================================================================
-\begin{titlepage}
+\begingroup
   \thispagestyle{portada}
   \centering
   \begin{spacing}{2}
@@ -108,7 +110,8 @@
     Juan Manuel Velásquez Isaza\par
     \fecha\par
   \end{spacing}
-\end{titlepage}
+\newpage
+\endgroup
 
 % ---------------- Ficha del documento ----------------
 \begin{center}
@@ -338,7 +341,7 @@ Roles del sistema (administrador, cajero, auxiliar de inventario).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_rol & tinyint unsig. & No & PK & Rol (autoincremental)\\
 nombre & varchar(30) & No & UNIQUE & Nombre\\
@@ -355,7 +358,7 @@ Personas que usan el sistema, con su rol y credenciales.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_empleado & int unsig. & No & PK & Empleado (autoincremental)\\
 id\_rol & tinyint unsig. & No & FK $\rightarrow$ rol (restrict) & Rol\\
@@ -378,7 +381,7 @@ Materias primas con su stock, stock mínimo y costo vigente.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_ingrediente & int unsig. & No & PK & Ingrediente (autoincremental)\\
 nombre & varchar(80) & No & UNIQUE & Nombre\\
@@ -399,7 +402,7 @@ Productos del menú que se venden.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_producto & int unsig. & No & PK & Producto (autoincremental)\\
 nombre & varchar(80) & No & UNIQUE & Nombre\\
@@ -417,7 +420,7 @@ Receta de cada producto (relación 1:1 con producto).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_receta & int unsig. & No & PK & Receta (autoincremental)\\
 id\_producto & int unsig. & No & FK $\rightarrow$ producto (restrict) \newline UNIQUE & Producto\\
@@ -435,7 +438,7 @@ Ingredientes que lleva cada receta y en qué cantidad (N:M).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_receta & int unsig. & No & PK \newline FK $\rightarrow$ receta (cascade) & Receta\\
 id\_ingrediente & int unsig. & No & PK \newline FK $\rightarrow$ inventario\_ingrediente (cascade) & Ingrediente\\
@@ -452,7 +455,7 @@ Encabezado de cada venta.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_venta & int unsig. & No & PK & Venta (autoincremental)\\
 id\_empleado & int unsig. & No & FK $\rightarrow$ empleado (restrict) & Empleado\\
@@ -470,7 +473,7 @@ Renglones de cada venta (entidad débil de venta).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_venta & int unsig. & No & PK \newline FK $\rightarrow$ venta (restrict) & Venta\\
 id\_detalle & smallint unsig. & No & PK & Número de renglón\\
@@ -490,7 +493,7 @@ Proveedores a los que se les compra.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_proveedor & int unsig. & No & PK & Proveedor (autoincremental)\\
 nombre & varchar(100) & No & UNIQUE & Nombre\\
@@ -508,7 +511,7 @@ Qué ingredientes vende cada proveedor (N:M).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_proveedor & int unsig. & No & PK \newline FK $\rightarrow$ proveedor (cascade) & Proveedor\\
 id\_ingrediente & int unsig. & No & PK \newline FK $\rightarrow$ inventario\_ingrediente (cascade) & Ingrediente\\
@@ -524,7 +527,7 @@ Encabezado de cada compra de reabastecimiento.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_compra & int unsig. & No & PK & Compra (autoincremental)\\
 id\_proveedor & int unsig. & Sí & FK $\rightarrow$ proveedor (set null) & Proveedor\\
@@ -543,7 +546,7 @@ Renglones de cada compra (entidad débil de compra).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_compra & int unsig. & No & PK \newline FK $\rightarrow$ compra (restrict) & Compra\\
 id\_detalle & smallint unsig. & No & PK & Número de renglón\\
@@ -563,7 +566,7 @@ Historial de todo cambio de stock (trazabilidad).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_movimiento & bigint unsig. & No & PK & Movimiento (autoincremental)\\
 id\_ingrediente & int unsig. & Sí & FK $\rightarrow$ inventario\_ingrediente (set null) & Ingrediente\\
@@ -586,7 +589,7 @@ Alertas generadas cuando un ingrediente llega a su stock mínimo.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_alerta & int unsig. & No & PK & Alerta (autoincremental)\\
 id\_ingrediente & int unsig. & No & FK $\rightarrow$ inventario\_ingrediente (cascade) & Ingrediente\\
@@ -606,7 +609,7 @@ fecha\_atencion & datetime & Sí & -- & Cuándo se atendió\\
 \caption{Restricciones CHECK y UNIQUE principales}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Restricción}} & \textbf{Regla} \\
+\textsf{\textbf{Restricción}} & \textbf{Regla} \\
 \midrule
 ck\_ingrediente\_stock & El stock nunca puede ser negativo. \\
 ck\_ingrediente\_unidad\_entera & Si la unidad es \texttt{unidad}, el stock y el stock mínimo deben ser enteros. \\
@@ -642,9 +645,9 @@ Los ingredientes, proveedores y recetas se eliminan \textbf{definitivamente} con
 \small
 \renewcommand{\arraystretch}{1.25}
 \caption{Triggers de la base de datos}
-\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\footnotesize\ttfamily\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Trigger}} & \textbf{Evento} & \textbf{Qué hace} \\
+\textsf{\textbf{Trigger}} & \textbf{Evento} & \textbf{Qué hace} \\
 \midrule
 trg\_detalle\_venta\_validar & BEFORE INSERT en detalle\_venta & Verifica que el producto tenga receta y que haya stock de todos sus ingredientes; si no, cancela con \texttt{SIGNAL} indicando qué falta. \\
 trg\_detalle\_venta\_descontar & AFTER INSERT en detalle\_venta & Descuenta los ingredientes de la receta, registra un movimiento por ingrediente y suma el subtotal al total de la venta. \\
@@ -688,9 +691,9 @@ Cada operación que cambia el inventario es una sola transacción: si cualquier 
 \small
 \renewcommand{\arraystretch}{1.25}
 \caption{Procedimientos almacenados}
-\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{6.4cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\footnotesize\ttfamily\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Procedimiento}} & \textbf{Descripción} \\
+\textsf{\textbf{Procedimiento}} & \textbf{Descripción} \\
 \midrule
 sp\_validar\_empleado(id) & Verifica que el empleado exista, esté activo y no esté eliminado. \\
 sp\_registrar\_venta(id\_empleado, items) & Crea la venta e inserta sus renglones; los triggers validan, descuentan y totalizan. Devuelve el id y el total. \\
@@ -716,7 +719,7 @@ CALL sp_registrar_venta(2, '[{"id_producto": 1, "cantidad": 2},
 \caption{Vistas para consultas y reportes}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Vista}} & \textbf{Uso} \\
+\textsf{\textbf{Vista}} & \textbf{Uso} \\
 \midrule
 v\_costo\_producto & Costo de producción, margen y porcentaje de margen de cada producto. \\
 v\_valor\_inventario & Valor de las existencias de cada ingrediente (stock por costo). \\
@@ -736,7 +739,7 @@ v\_productos\_mas\_vendidos & Unidades e ingresos por producto. \\
 \caption{Usuarios del motor y sus permisos}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Usuario}} & \textbf{Permisos} \\
+\textsf{\textbf{Usuario}} & \textbf{Permisos} \\
 \midrule
 fs\_login & Solo \texttt{SELECT} sobre las columnas de \texttt{empleado} necesarias para el inicio de sesión y sobre \texttt{rol}. \\
 fs\_admin & \texttt{SELECT}, \texttt{INSERT}, \texttt{UPDATE}, \texttt{DELETE} y \texttt{EXECUTE} sobre toda la base. \\

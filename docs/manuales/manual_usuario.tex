@@ -1,6 +1,6 @@
 % =====================================================================
 %  MANUAL DE USUARIO - FastStock
-%  Compilar con pdfLaTeX (por ejemplo en Overleaf). Las imágenes van
+%  Compilar con pdfLaTeX (por ejemplo en Overleaf). Las capturas van
 %  en la carpeta img/ junto a este archivo.
 % =====================================================================
 \documentclass[12pt,letterpaper]{article}
@@ -8,11 +8,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
 \usepackage[scaled]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
-\usepackage[margin=2.5cm,headheight=15pt]{geometry}
+\usepackage[margin=2.54cm,headheight=15pt]{geometry}
 \usepackage{graphicx}
-\usepackage[table]{xcolor}
+\usepackage{xcolor}
+\usepackage{setspace}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{booktabs}
@@ -25,33 +27,30 @@
 
 % ---------------- Datos del documento ----------------
 \newcommand{\proyecto}{FastStock}
-\newcommand{\subtituloProyecto}{Sistema de control de ventas e inventario para un negocio de comidas rápidas}
-\newcommand{\fecha}{5 de diciembre de 2026}
+\newcommand{\fecha}{6 de diciembre de 2026}
 
-% ---------------- Colores y estilo ----------------
-\definecolor{marca}{HTML}{E8590C}
-\definecolor{gris}{HTML}{555555}
-\definecolor{fondo}{HTML}{FFF4EC}
-
-\titleformat{\section}{\normalfont\Large\bfseries\color{marca}}{\thesection.}{0.6em}{}
+% ---------------- Estilo (todo en negro) ----------------
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.6em}{}
 \titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.6em}{}
-\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{gris}}{\thesubsubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\itshape}{\thesubsubsection.}{0.6em}{}
 
 \addto\captionsspanish{%
-  \renewcommand{\contentsname}{TABLA DE CONTENIDO}%
+  \renewcommand{\contentsname}{Tabla de contenido}%
   \renewcommand{\figurename}{Ilustración}%
-  \renewcommand{\listfigurename}{TABLA DE ILUSTRACIONES}%
 }
 \captionsetup{font=small,labelfont=bf}
 
+% Encabezado: título a la izquierda y número de página a la derecha, sin líneas
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{gris}MANUAL DE USUARIO}
-\fancyhead[R]{\small\color{gris}\proyecto}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small MANUAL DE USUARIO}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{portada}{\fancyhf{}\fancyhead[R]{\small\thepage}}
 
 \setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 
@@ -63,56 +62,29 @@
     \caption{#3}
   \end{figure}}
 
-% Recuadro de nota
-\newcommand{\nota}[1]{%
-  \begin{center}
-  \colorbox{fondo}{\parbox{0.94\textwidth}{\small\textbf{Nota:} #1}}
-  \end{center}}
-
 \begin{document}
 
 % =====================================================================
-%  HOJA DE PRESENTACIÓN
+%  PORTADA (normas APA 7, trabajo de estudiantes)
 % =====================================================================
-\begin{titlepage}
-  \thispagestyle{empty}
+\begingroup
+  \thispagestyle{portada}
   \centering
-  \includegraphics[width=0.38\textwidth]{img/logo_utp.png}\par
-  \vspace{1.2cm}
-  {\Large\bfseries UNIVERSIDAD TECNOLÓGICA DE PEREIRA\par}
-  \vspace{0.3cm}
-  {\large Facultad de Ingenierías\par}
-  \vspace{1.8cm}
-  {\color{marca}\rule{\textwidth}{1.5pt}\par}
-  \vspace{0.4cm}
-  {\Huge\bfseries MANUAL DE USUARIO\par}
-  \vspace{0.3cm}
-  {\LARGE\bfseries \proyecto\par}
-  \vspace{0.2cm}
-  {\large \subtituloProyecto\par}
-  \vspace{0.4cm}
-  {\color{marca}\rule{\textwidth}{1.5pt}\par}
-  \vspace{1.6cm}
-  {\large\bfseries Integrantes\par}
-  \vspace{0.2cm}
-  {\large Jorge Stiven Calderón Gil\par
-          Manuela Gutierrez Benitez\par
-          Luis Esteban Ospina Monje\par}
-  \vspace{1.2cm}
-  {\large\bfseries Profesor\par}
-  \vspace{0.2cm}
-  {\large Juan Manuel Velásquez Isaza\par}
-  \vspace{1.2cm}
-  {\large\bfseries Asignatura\par}
-  \vspace{0.2cm}
-  {\large Bases de Datos\par}
-  \vfill
-  {\large Pereira, \fecha\par}
-\end{titlepage}
+  \begin{spacing}{2}
+    \vspace*{3cm}
+    {\bfseries Manual de Usuario de FastStock: Sistema de Control de Ventas e Inventario\\
+     para un Negocio de Comidas Rápidas\par}
+    \vspace{2\baselineskip}
+    Jorge Stiven Calderón Gil, Manuela Gutierrez Benitez y Luis Esteban Ospina Monje\par
+    Facultad de Ingenierías, Universidad Tecnológica de Pereira\par
+    Bases de Datos\par
+    Juan Manuel Velásquez Isaza\par
+    \fecha\par
+  \end{spacing}
+\newpage
+\endgroup
 
 \tableofcontents
-\newpage
-\listoffigures
 \newpage
 
 % =====================================================================
@@ -131,8 +103,6 @@ Este documento tiene como propósito guiar al usuario en la correcta utilizació
 \end{itemize}
 
 Cada persona entra con su propio usuario y solo ve las opciones de su rol. El manual explica los perfiles, cómo ingresar, cómo administrar los usuarios y cómo usar cada pantalla paso a paso.
-
-\nota{las imágenes de este manual se tomaron con los datos de prueba que trae el sistema al instalarse.}
 
 % =====================================================================
 \section{PERFILES DEL SISTEMA}
@@ -199,8 +169,6 @@ Para la creación de un \textbf{nuevo usuario administrador} se debe:
   \item Pulsar \textbf{Guardar}.
 \end{enumerate}
 
-\nota{por seguridad, se recomienda cambiar la contraseña del usuario \texttt{admin} después de instalar el sistema. Se hace desde \textbf{Empleados} $\rightarrow$ botón de editar (lápiz) $\rightarrow$ \textit{Nueva contraseña}.}
-
 Si por algún motivo no queda ningún administrador, el equipo técnico puede crear uno directamente en la base de datos. Primero genera el hash de la contraseña con el script del proyecto:
 \begin{verbatim}
 .venv\Scripts\python scripts\generar_hash.py
@@ -221,13 +189,17 @@ Para ingresar al sistema se debe:
   \item Escribir el \textbf{usuario} y la \textbf{contraseña} y pulsar \textbf{Ingresar}.
 \end{enumerate}
 
-\captura[0.8]{login.jpg}{Pantalla de inicio de sesión}
+\captura[0.8]{login.png}{Pantalla de inicio de sesión}
 
 Si los datos son incorrectos, el sistema muestra el mensaje \textit{``Usuario o contraseña incorrectos''}. Si el empleado fue desactivado, muestra \textit{``Este usuario está inactivo. Habla con el administrador''}.
 
 Al ingresar se muestra la pantalla de \textbf{Inicio}, con un resumen del día según el rol: lo vendido hoy, el valor del inventario, los ingredientes en stock mínimo, las alertas pendientes y las últimas ventas. A la izquierda está el menú con las opciones del rol, y abajo el nombre del usuario y el botón para \textbf{cerrar sesión}.
 
-\captura{panel.jpg}{Pantalla de inicio del administrador}
+\captura{panel.png}{Pantalla de inicio del administrador}
+
+Cada rol ve solo sus opciones. Por ejemplo, el cajero tiene en el menú la caja, las ventas, el menú y los ingredientes, y en el inicio ve lo que ha vendido en el día:
+
+\captura{panel_cajero.png}{Pantalla de inicio del cajero}
 
 % =====================================================================
 \section{USUARIOS}
@@ -249,14 +221,14 @@ Para crear un nuevo usuario, se debe:
   \item Pulsar \textbf{Guardar}.
 \end{enumerate}
 
-\captura{nuevo_empleado.jpg}{Formulario para crear un empleado}
+\captura{nuevo_empleado.png}{Formulario para crear un empleado}
 
 El sistema no deja crear dos empleados con la misma cédula ni con el mismo usuario. Si se intenta, muestra por ejemplo: \textit{``Ya existe un empleado con la cédula 1088002002 (Carlos Ruiz)''}. La contraseña nunca se guarda en texto plano: se guarda cifrada (hash).
 
 \subsection{Ver usuario}
 Para visualizar la información de los usuarios, se debe entrar a \textbf{Empleados}. La lista muestra la cédula, el nombre, el usuario, el rol, el teléfono, cuántas ventas ha registrado y si está activo o inactivo.
 
-\captura{empleados.jpg}{Lista de empleados}
+\captura{empleados.png}{Lista de empleados}
 
 Para ver el detalle de un empleado se pulsa el botón de editar (lápiz): la información que se presenta es la misma que ya aparece en la lista, pero organizada en el formulario.
 
@@ -269,6 +241,8 @@ Para editar la información de un usuario, se debe:
   \item Con el interruptor \textbf{Activo} se puede desactivar al empleado: un empleado inactivo no puede iniciar sesión.
   \item Pulsar \textbf{Guardar}.
 \end{enumerate}
+
+\captura{editar_empleado.png}{Formulario para editar un empleado}
 
 El usuario de inicio de sesión no se puede cambiar. Además, un administrador no puede desactivarse a sí mismo ni quitarse su propio rol de administrador.
 
@@ -299,9 +273,7 @@ El cajero arma el pedido tocando los productos y pulsa \textbf{Cobrar}. El preci
 Cada producto del menú tiene una receta con los ingredientes y la cantidad que lleva por cada unidad vendida. El administrador ve además el \textbf{costo de producción} (calculado con el costo vigente de los ingredientes) y el \textbf{margen} de ganancia. La columna \textit{Se pueden hacer} indica cuántas unidades se pueden preparar con el stock actual.
 
 \subsection{Ingredientes}
-Son las materias primas. Cada ingrediente tiene una unidad de medida (\texttt{g}, \texttt{ml} o \texttt{unidad}), un costo por unidad, el stock actual, el stock mínimo y los proveedores que lo venden.
-
-\nota{lo que se mide en \texttt{unidad} (panes, botellas, salchichas\ldots) solo admite \textbf{números enteros}: no se pueden comprar, ajustar ni poner en una receta 0.1 botellas.}
+Son las materias primas. Cada ingrediente tiene una unidad de medida (\texttt{g}, \texttt{ml} o \texttt{unidad}), un costo por unidad, el stock actual, el stock mínimo y los proveedores que lo venden. Lo que se mide en \texttt{unidad} (panes, botellas, salchichas, etc.) solo admite números enteros en el stock, las compras, los ajustes y las recetas.
 
 \subsection{Ajustes y mermas}
 \begin{itemize}
@@ -311,7 +283,7 @@ Son las materias primas. Cada ingrediente tiene una unidad de medida (\texttt{g}
 Ambos piden un motivo y quedan registrados a nombre de quien los hizo. El stock nunca puede quedar negativo.
 
 \subsection{Alertas de stock mínimo}
-Cuando el stock de un ingrediente llega a su stock mínimo o baja de él, el sistema crea automáticamente una alerta. Nunca hay dos alertas pendientes del mismo ingrediente. El número de alertas pendientes aparece en rojo en el menú.
+Cuando el stock de un ingrediente llega a su stock mínimo o baja de él, el sistema crea automáticamente una alerta. Nunca hay dos alertas pendientes del mismo ingrediente. El número de alertas pendientes aparece junto a la opción \textbf{Alertas} del menú.
 
 \subsection{Proveedores}
 Cada proveedor tiene los ingredientes que vende. A un proveedor solo se le pueden comprar esos ingredientes.
@@ -333,21 +305,25 @@ Muestran, para un rango de fechas, el total vendido, el ticket promedio, el prod
 \textit{Perfiles: Cajero y Administrador.}
 \begin{enumerate}
   \item En el menú, entrar a \textbf{Nueva venta}.
-  \item Tocar cada producto para agregarlo al pedido. Se puede buscar por nombre en la barra de búsqueda. Debajo de cada producto se ve cuántas unidades hay disponibles; si quedan pocas, aparece en rojo.
+  \item Tocar cada producto para agregarlo al pedido. Se puede buscar por nombre en la barra de búsqueda. Debajo de cada producto se ve cuántas unidades hay disponibles; si quedan pocas, aparece el aviso \textit{Quedan N}.
   \item En el panel \textbf{Pedido} se ajusta la cantidad con los botones \textbf{$-$} y \textbf{$+$}. \textbf{Vaciar pedido} quita todo.
   \item Revisar el \textbf{Total} y pulsar \textbf{Cobrar}.
 \end{enumerate}
 
-\captura{nueva_venta.jpg}{Pantalla de caja con un pedido armado}
+\captura{nueva_venta.png}{Pantalla de caja con un pedido armado}
 
 Si la venta se registra, aparece el mensaje \textit{``Venta \#N registrada por \$\ldots''}. Si no hay ingredientes suficientes, aparece por ejemplo \textit{``Stock insuficiente de Cebolla caramelizada: hay 110 g y se necesitan 1000''} y no se descuenta nada.
 
 \subsection{Consultar las ventas}
 \textit{Perfiles: Cajero y Administrador.}
 
-En \textbf{Ventas} se listan las ventas del rango de fechas elegido (por defecto, el día de hoy), con quién las registró, cuántos artículos tienen y el total. Para cambiar el rango se eligen las fechas y se pulsa \textbf{Filtrar}. Al pulsar el número de una venta se ve su detalle; el administrador ve además qué ingredientes se descontaron.
+En \textbf{Ventas} se listan las ventas del rango de fechas elegido (por defecto, el día de hoy), con quién las registró, cuántos artículos tienen y el total. Para cambiar el rango se eligen las fechas y se pulsa \textbf{Filtrar}.
 
-\captura{ventas.jpg}{Lista de ventas}
+\captura{ventas.png}{Lista de ventas}
+
+Al pulsar el número de una venta se ve su detalle: los productos, las cantidades, el precio de cada uno y el total. El administrador ve además qué ingredientes se descontaron del inventario.
+
+\captura{detalle_venta.png}{Detalle de una venta}
 
 \subsection{Crear o editar un producto y su receta}
 \textit{Perfil: Administrador.}
@@ -358,8 +334,8 @@ En \textbf{Ventas} se listan las ventas del rango de fechas elegido (por defecto
   \item Pulsar \textbf{Guardar producto}.
 \end{enumerate}
 
-\captura{menu_recetas.jpg}{Menú y recetas (vista del administrador, con costo y margen)}
-\captura{editar_producto.jpg}{Edición de un producto y su receta}
+\captura{menu_recetas.png}{Menú y recetas (vista del administrador, con costo y margen)}
+\captura{editar_producto.png}{Edición de un producto y su receta}
 
 Reglas: la receta debe tener al menos un ingrediente, no se puede repetir un ingrediente y las cantidades de lo que se mide en \texttt{unidad} deben ser enteras. El producto y su receta se guardan juntos: si algo falla, no se guarda nada.
 
@@ -377,14 +353,14 @@ En \textbf{Menú y recetas} se pulsa la papelera del producto (o \textbf{Elimina
   \item Pulsar \textbf{Guardar}.
 \end{enumerate}
 
-\captura{nuevo_ingrediente.jpg}{Formulario para crear un ingrediente con sus proveedores}
+\captura{nuevo_ingrediente.png}{Formulario para crear un ingrediente con sus proveedores}
 
 El stock inicial queda registrado como un movimiento de ajuste. Si el stock inicial ya está en el mínimo, se crea una alerta.
 
 \subsection{Consultar, editar y eliminar ingredientes}
 En \textbf{Ingredientes} se ve la lista con la unidad, el stock actual, el mínimo, el costo, los proveedores y el estado (\textit{OK}, \textit{Stock bajo} o \textit{No disponible}).
 
-\captura{ingredientes.jpg}{Lista de ingredientes}
+\captura{ingredientes.png}{Lista de ingredientes}
 
 Los botones de cada fila son:
 \begin{itemize}
@@ -393,6 +369,8 @@ Los botones de cada fila son:
   \item \textbf{Lápiz} (administrador): edita el nombre, la unidad, el costo, el stock mínimo, los proveedores y si está \textbf{disponible}. Un ingrediente no disponible impide vender los productos que lo usan. El stock no se edita aquí: solo cambia con ventas, compras o ajustes.
   \item \textbf{Papelera} (administrador): elimina el ingrediente \textbf{definitivamente}; no se puede deshacer. El mensaje de confirmación indica de qué recetas se va a quitar. Las recetas y los productos \textbf{no} se borran, solo pierden ese ingrediente. Las compras y movimientos antiguos se conservan y lo muestran como \textit{``(ingrediente eliminado)''}.
 \end{itemize}
+
+\captura{editar_ingrediente.png}{Edición de un ingrediente y sus proveedores}
 
 \subsection{Registrar un ajuste o una merma}
 \textit{Perfiles: Auxiliar de inventario y Administrador.}
@@ -403,7 +381,7 @@ Los botones de cada fila son:
   \item Escribir la \textbf{cantidad} y el \textbf{motivo}, y pulsar \textbf{Registrar}.
 \end{enumerate}
 
-\captura{ajuste.jpg}{Ventana para ajustar el stock de un ingrediente}
+\captura{ajuste.png}{Ventana para ajustar el stock de un ingrediente}
 
 Si el resultado dejaría el stock en negativo, el sistema lo rechaza e indica cuánto hay.
 
@@ -412,19 +390,21 @@ Si el resultado dejaría el stock en negativo, el sistema lo rechaza e indica cu
 
 En \textbf{Alertas} se ven las alertas pendientes con el stock que había al alertar, el stock actual y el mínimo. El botón \textbf{Comprar} lleva a registrar una compra y \textbf{Atendida} marca la alerta como resuelta. Abajo se listan las atendidas recientemente.
 
-\captura{alertas.jpg}{Alertas de stock mínimo}
+\captura{alertas.png}{Alertas de stock mínimo}
 
 \subsection{Gestionar proveedores}
 \textit{Consultar: Auxiliar y Administrador. Crear, editar y eliminar: Administrador.}
 
 En \textbf{Proveedores} se ve cada proveedor con los ingredientes que vende, su teléfono, su correo, cuántas compras se le han hecho y la última. El enlace \textbf{Comprarle} abre una compra con ese proveedor ya elegido.
 
-\captura{proveedores.jpg}{Lista de proveedores}
+\captura{proveedores.png}{Lista de proveedores}
 
 \begin{itemize}
   \item \textbf{Crear o editar:} botón \textbf{Nuevo proveedor} o lápiz. Se llena el nombre, el teléfono, el correo y se marcan los ingredientes que vende (al menos uno).
   \item \textbf{Eliminar:} papelera roja. El proveedor se borra \textbf{definitivamente}. Las compras que se le hicieron se conservan y lo muestran como \textit{``(proveedor eliminado)''}. Si algún ingrediente se queda sin proveedor, el sistema avisa cuál para asignarle otro.
 \end{itemize}
+
+\captura{form_proveedor.png}{Formulario de un proveedor con los ingredientes que vende}
 
 \subsection{Registrar una compra}
 \textit{Perfiles: Auxiliar de inventario y Administrador.}
@@ -435,25 +415,29 @@ En \textbf{Proveedores} se ve cada proveedor con los ingredientes que vende, su 
   \item Revisar el \textbf{Total} y pulsar \textbf{Registrar compra}.
 \end{enumerate}
 
-\captura{nueva_compra.jpg}{Registro de una compra}
+\captura{nueva_compra.png}{Registro de una compra}
 
-Al guardarla, el stock de cada ingrediente aumenta y su costo queda actualizado. En \textbf{Compras} se puede consultar el historial y el detalle de cada una.
+Al guardarla, el stock de cada ingrediente aumenta y su costo queda actualizado. En \textbf{Compras} se puede consultar el historial de compras con el proveedor, quién la registró y el total.
 
-\captura{detalle_compra.jpg}{Detalle de una compra}
+\captura{compras.png}{Historial de compras}
+
+Al pulsar el número de una compra se ve su detalle con los ingredientes comprados, las cantidades y el costo de cada uno.
+
+\captura{detalle_compra.png}{Detalle de una compra}
 
 \subsection{Consultar los movimientos de inventario}
 \textit{Perfiles: Auxiliar de inventario y Administrador.}
 
 En \textbf{Movimientos} se listan los últimos 300 movimientos. Se pueden filtrar por ingrediente y por tipo (venta, compra, ajuste o merma) y pulsar \textbf{Filtrar}. Las entradas se muestran en positivo y las salidas en negativo.
 
-\captura{movimientos.jpg}{Historial de movimientos de inventario}
+\captura{movimientos.png}{Historial de movimientos de inventario}
 
 \subsection{Generar reportes}
 \textit{Perfil: Administrador.}
 
 En \textbf{Reportes} se eligen las fechas \textit{desde} y \textit{hasta} y se pulsa \textbf{Aplicar}. Por defecto se muestran los últimos 30 días.
 
-\captura{reportes.jpg}{Reportes de ventas}
+\captura{reportes.png}{Reportes de ventas}
 
 \subsection{Mensajes frecuentes}
 \begin{center}
