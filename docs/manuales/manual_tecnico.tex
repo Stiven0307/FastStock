@@ -10,7 +10,6 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-noshorthands,es-tabla]{babel}
-\usepackage{lmodern}
 \usepackage[scaled]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 \usepackage[margin=2.54cm,headheight=15pt]{geometry}
@@ -51,14 +50,12 @@
 % Encabezado: texto a la izquierda y número de página a la derecha (APA), sin líneas
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small DOCUMENTO DE MANUAL TÉCNICO}
 \fancyhead[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \fancypagestyle{portada}{\fancyhf{}\fancyhead[R]{\small\thepage}}
 
 \setlist{itemsep=2pt,topsep=4pt}
-\setlength{\emergencystretch}{3em}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 
@@ -96,7 +93,7 @@
 % =====================================================================
 %  PORTADA (normas APA 7, trabajo de estudiantes)
 % =====================================================================
-\begingroup
+\begin{titlepage}
   \thispagestyle{portada}
   \centering
   \begin{spacing}{2}
@@ -110,22 +107,9 @@
     Juan Manuel Velásquez Isaza\par
     \fecha\par
   \end{spacing}
-\newpage
-\endgroup
+\end{titlepage}
 
 % ---------------- Ficha del documento ----------------
-\begin{center}
-{\Large\bfseries MANUAL TÉCNICO\par}
-\vspace{0.6cm}
-\renewcommand{\arraystretch}{1.6}
-\begin{tabularx}{\textwidth}{|>{\bfseries}l X|>{\bfseries}l X|}
-\hline
-Empresa: & \proyecto{} (proyecto académico, UTP) & Fecha: & \fecha \\
-\hline
-Contacto: & Equipo de desarrollo \proyecto{} & Estado documento: & Versión 1.0 -- Entregado \\
-\hline
-\end{tabularx}
-\end{center}
 
 \section*{Alcance del documento}
 Este documento describe la solución técnica de \proyecto{}: las tecnologías utilizadas, el patrón de trabajo, el modelo entidad-relación y el modelo relacional de la base de datos, la organización de los controladores, el repositorio de versiones y la estructura detallada de la base de datos (tablas, restricciones, triggers, procedimientos almacenados, vistas y permisos).
@@ -150,7 +134,7 @@ Para el desarrollo del sistema de información se utilizó el siguiente stack:
     \item \textbf{Bootstrap 5.3.3} y \textbf{Bootstrap Icons 1.11.3} para el diseño y los íconos.
     \item \textbf{Chart.js 4.4.1} para la gráfica de ventas por día.
     \item \textbf{JavaScript} sin frameworks para el carrito de la caja, las filas dinámicas de recetas y compras y los mensajes de confirmación.
-    \item Hoja de estilos propia (\texttt{faststock.css}).
+    
   \end{itemize}
   \item \textbf{Backend:} el backend de la aplicación se construyó usando el siguiente stack de desarrollo:
   \begin{itemize}
@@ -158,11 +142,9 @@ Para el desarrollo del sistema de información se utilizó el siguiente stack:
     \item \textbf{Flask 3.1.0} como marco web (rutas, sesiones, plantillas).
     \item \textbf{PyMySQL 1.1.1} como conector con MySQL, con SQL escrito a mano (sin ORM).
     \item \textbf{cryptography 44.0.0}, requerido por PyMySQL para la autenticación de MySQL 8.
-    \item \textbf{python-dotenv 1.0.1} para leer la configuración del archivo \texttt{.env}.
-    \item \textbf{Werkzeug} (incluido en Flask) para el hash \texttt{scrypt} de las contraseñas.
   \end{itemize}
   \item \textbf{Base de datos:} \textbf{MySQL 8.4} con motor InnoDB y codificación \texttt{utf8mb4}. Toda la lógica de inventario está en la base de datos: restricciones \texttt{CHECK}, llaves foráneas, triggers, procedimientos almacenados, vistas y usuarios con permisos por rol.
-  \item \textbf{Infraestructura:} \textbf{Docker} y \textbf{Docker Compose}. MySQL corre en un contenedor que, la primera vez, ejecuta en orden los scripts de la carpeta \texttt{sql/}.
+  \item \textbf{Infraestructura:} \textbf{Docker} y \textbf{Docker Compose}. MySQL corre en un contenedor que, la primera vez, ejecuta en orden los scripts de sql.
   \item \textbf{Control de versiones:} Git y GitHub.
 \end{itemize}
 
@@ -172,8 +154,8 @@ Para el desarrollo del sistema de información se utilizó el siguiente stack:
 Para el desarrollo del backend se utilizó el patrón \textbf{Modelo -- Vista -- Controlador (MVC)} tal como lo organiza Flask:
 
 \begin{itemize}
-  \item \textbf{Modelo:} la base de datos MySQL. Las tablas, restricciones, triggers, procedimientos y vistas contienen las reglas del negocio (descontar inventario, rechazar ventas sin stock, crear alertas). Desde Python se accede con el módulo \texttt{app/db.py}, que ejecuta consultas SQL y llama a los procedimientos almacenados.
-  \item \textbf{Vista:} las plantillas Jinja2 de \texttt{app/templates/}, junto con los archivos estáticos (\texttt{app/static/}): CSS y JavaScript.
+  \item \textbf{Modelo:} la base de datos MySQL. Las tablas, restricciones, triggers, procedimientos y vistas contienen las reglas del negocio (descontar inventario, rechazar ventas sin stock, crear alertas).
+  \item \textbf{Vista:} Se uso Jinja2 junto con los archivos estaticos de CSS y JavaScript
   \item \textbf{Controlador:} las rutas de Flask, organizadas en \textit{blueprints} dentro de \texttt{app/rutas/} (uno por módulo: ventas, inventario, productos, compras, alertas, reportes, empleados) más \texttt{app/auth.py} para el inicio de sesión. Cada ruta valida el formulario, revisa el rol, llama al modelo y escoge la plantilla.
 \end{itemize}
 
@@ -186,33 +168,32 @@ La arquitectura tiene tres capas: el navegador (pantallas por rol), la aplicaci�
 % =====================================================================
 A continuación, se presenta el diagrama entidad relación:
 
-\begin{figure}[H]
+\begin{landscape}
+\begin{figure}[p]
 \centering
-% Cuando tengan la imagen del diagrama ER, guárdenla como img/diagrama_er.png
-% y reemplacen la línea del \fbox por esta:
-% \includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{img/diagrama_er.png}
-\fbox{\parbox[c][10cm][c]{0.95\linewidth}{\centering Espacio para el diagrama entidad-relación}}
+\includegraphics[width=22cm,height=13.5cm,keepaspectratio]{img/MER.jpeg}
 \caption{Diagrama ER}
 \end{figure}
+\end{landscape}
 
-Para mayor detalle ver el archivo: \texttt{sql/01\_esquema.sql}.
+
 
 A continuación, se presenta el diagrama relacional. En cada tabla la llave primaria está subrayada y en negrilla, y las llaves foráneas están en cursiva con la marca (FK). Las flechas van desde la llave foránea hacia la tabla que referencia.
 
 \begin{landscape}
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{img/diagrama_relacional.png}
+\includegraphics[width=22cm,height=13.5cm,keepaspectratio]{img/diagrama_relacional.png}
 \caption{Diagrama Relacional}
 \end{figure}
 \end{landscape}
 
-Para mayor detalle ver el archivo: \texttt{sql/01\_esquema.sql}.
+
 
 % =====================================================================
 \section{Diagrama clases de controladores}
 % =====================================================================
-Los controladores son los \textit{blueprints} de Flask. Cada uno agrupa las rutas de un módulo; cada método es una función que atiende una dirección. Entre corchetes se indica qué roles pueden usarla (\textbf{A} = administrador, \textbf{C} = cajero, \textbf{X} = auxiliar de inventario). Todos los controladores usan los módulos de apoyo \texttt{db}, \texttt{auth} y \texttt{utilidades}.
+Los controladores son los \textit{blueprints} de Flask. Cada uno agrupa las rutas de un módulo; cada método es una función que atiende una dirección. Entre corchetes se indica qué roles pueden usarla (\textbf{A} = administrador, \textbf{C} = cajero, \textbf{X} = auxiliar de inventario). 
 
 \begin{landscape}
 \begin{figure}[p]
@@ -286,7 +267,7 @@ Los controladores son los \textit{blueprints} de Flask. Cada uno agrupa las ruta
 \end{figure}
 \end{landscape}
 
-Ver archivo adjunto: carpeta \texttt{app/rutas/} del repositorio (un archivo por controlador) y \texttt{app/auth.py}.
+
 
 % =====================================================================
 \section{Repositorio de versiones}
@@ -324,7 +305,6 @@ FastStock/
   .env.example                 plantilla de configuración
 \end{lstlisting}
 
-El archivo \texttt{.env} (contraseñas de desarrollo) no se sube al repositorio: cada integrante lo crea copiando \texttt{.env.example}.
 
 % =====================================================================
 \section{Estructura de base de datos}\label{sec:estructura}
@@ -341,7 +321,7 @@ Roles del sistema (administrador, cajero, auxiliar de inventario).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_rol & tinyint unsig. & No & PK & Rol (autoincremental)\\
 nombre & varchar(30) & No & UNIQUE & Nombre\\
@@ -358,7 +338,7 @@ Personas que usan el sistema, con su rol y credenciales.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_empleado & int unsig. & No & PK & Empleado (autoincremental)\\
 id\_rol & tinyint unsig. & No & FK $\rightarrow$ rol (restrict) & Rol\\
@@ -381,7 +361,7 @@ Materias primas con su stock, stock mínimo y costo vigente.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_ingrediente & int unsig. & No & PK & Ingrediente (autoincremental)\\
 nombre & varchar(80) & No & UNIQUE & Nombre\\
@@ -402,7 +382,7 @@ Productos del menú que se venden.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_producto & int unsig. & No & PK & Producto (autoincremental)\\
 nombre & varchar(80) & No & UNIQUE & Nombre\\
@@ -420,7 +400,7 @@ Receta de cada producto (relación 1:1 con producto).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_receta & int unsig. & No & PK & Receta (autoincremental)\\
 id\_producto & int unsig. & No & FK $\rightarrow$ producto (restrict) \newline UNIQUE & Producto\\
@@ -438,7 +418,7 @@ Ingredientes que lleva cada receta y en qué cantidad (N:M).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_receta & int unsig. & No & PK \newline FK $\rightarrow$ receta (cascade) & Receta\\
 id\_ingrediente & int unsig. & No & PK \newline FK $\rightarrow$ inventario\_ingrediente (cascade) & Ingrediente\\
@@ -447,6 +427,7 @@ cantidad\_requerida & decimal(12,3) & No & -- & Cantidad por unidad vendida\\
 \end{tabularx}
 \end{center}
 
+\newpage
 \subsection{Tabla \texttt{venta}}
 Encabezado de cada venta.
 
@@ -455,7 +436,7 @@ Encabezado de cada venta.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_venta & int unsig. & No & PK & Venta (autoincremental)\\
 id\_empleado & int unsig. & No & FK $\rightarrow$ empleado (restrict) & Empleado\\
@@ -473,7 +454,7 @@ Renglones de cada venta (entidad débil de venta).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_venta & int unsig. & No & PK \newline FK $\rightarrow$ venta (restrict) & Venta\\
 id\_detalle & smallint unsig. & No & PK & Número de renglón\\
@@ -493,7 +474,7 @@ Proveedores a los que se les compra.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_proveedor & int unsig. & No & PK & Proveedor (autoincremental)\\
 nombre & varchar(100) & No & UNIQUE & Nombre\\
@@ -503,6 +484,8 @@ correo & varchar(120) & Sí & -- & Correo electrónico\\
 \end{tabularx}
 \end{center}
 
+
+\newpage
 \subsection{Tabla \texttt{proveedor\_ingrediente}}
 Qué ingredientes vende cada proveedor (N:M).
 
@@ -511,7 +494,7 @@ Qué ingredientes vende cada proveedor (N:M).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_proveedor & int unsig. & No & PK \newline FK $\rightarrow$ proveedor (cascade) & Proveedor\\
 id\_ingrediente & int unsig. & No & PK \newline FK $\rightarrow$ inventario\_ingrediente (cascade) & Ingrediente\\
@@ -527,7 +510,7 @@ Encabezado de cada compra de reabastecimiento.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_compra & int unsig. & No & PK & Compra (autoincremental)\\
 id\_proveedor & int unsig. & Sí & FK $\rightarrow$ proveedor (set null) & Proveedor\\
@@ -546,7 +529,7 @@ Renglones de cada compra (entidad débil de compra).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_compra & int unsig. & No & PK \newline FK $\rightarrow$ compra (restrict) & Compra\\
 id\_detalle & smallint unsig. & No & PK & Número de renglón\\
@@ -566,7 +549,7 @@ Historial de todo cambio de stock (trazabilidad).
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_movimiento & bigint unsig. & No & PK & Movimiento (autoincremental)\\
 id\_ingrediente & int unsig. & Sí & FK $\rightarrow$ inventario\_ingrediente (set null) & Ingrediente\\
@@ -589,7 +572,7 @@ Alertas generadas cuando un ingrediente llega a su stock mínimo.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
+\textrm{\textbf{Columna}} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Llave} & \textbf{Descripción}\\
 \midrule
 id\_alerta & int unsig. & No & PK & Alerta (autoincremental)\\
 id\_ingrediente & int unsig. & No & FK $\rightarrow$ inventario\_ingrediente (cascade) & Ingrediente\\
@@ -609,7 +592,7 @@ fecha\_atencion & datetime & Sí & -- & Cuándo se atendió\\
 \caption{Restricciones CHECK y UNIQUE principales}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Restricción}} & \textbf{Regla} \\
+\textrm{\textbf{Restricción}} & \textbf{Regla} \\
 \midrule
 ck\_ingrediente\_stock & El stock nunca puede ser negativo. \\
 ck\_ingrediente\_unidad\_entera & Si la unidad es \texttt{unidad}, el stock y el stock mínimo deben ser enteros. \\
@@ -631,23 +614,15 @@ uq\_proveedor\_nombre & No se repiten nombres de proveedores. \\
 \end{tabularx}
 \end{table}
 
-\subsubsection*{Borrado de registros}
-Los ingredientes, proveedores y recetas se eliminan \textbf{definitivamente} con \texttt{DELETE}; las llaves foráneas deciden qué pasa con lo que los referencia:
-\begin{itemize}
-  \item \texttt{ON DELETE CASCADE}: al borrar un ingrediente se borran sus renglones de receta, lo que vende cada proveedor y sus alertas; al borrar un proveedor se borra la lista de lo que vende; al borrar una receta se borran sus ingredientes. Las recetas y los productos \textbf{no} se borran al eliminar un ingrediente.
-  \item \texttt{ON DELETE SET NULL}: las compras y los movimientos se conservan para la trazabilidad, con el ingrediente o el proveedor en \texttt{NULL}; la aplicación los muestra como \textit{(ingrediente eliminado)} o \textit{(proveedor eliminado)}.
-  \item Los \textbf{empleados} con historial se eliminan de forma lógica (\texttt{eliminado = TRUE}) con \texttt{sp\_eliminar\_empleado}, para no perder quién registró cada operación.
-\end{itemize}
-
 \subsection{Triggers}
 \begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
 \caption{Triggers de la base de datos}
-\begin{tabularx}{\textwidth}{>{\footnotesize\ttfamily\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Trigger}} & \textbf{Evento} & \textbf{Qué hace} \\
+\textrm{\textbf{Trigger}} & \textbf{Evento} & \textbf{Qué hace} \\
 \midrule
 trg\_detalle\_venta\_validar & BEFORE INSERT en detalle\_venta & Verifica que el producto tenga receta y que haya stock de todos sus ingredientes; si no, cancela con \texttt{SIGNAL} indicando qué falta. \\
 trg\_detalle\_venta\_descontar & AFTER INSERT en detalle\_venta & Descuenta los ingredientes de la receta, registra un movimiento por ingrediente y suma el subtotal al total de la venta. \\
@@ -662,26 +637,7 @@ trg\_detalle\_compra\_no\_update, trg\_detalle\_compra\_no\_delete & BEFORE UPDA
 \end{tabularx}
 \end{table}
 
-Ejemplo: validación de stock antes de cada renglón de venta (resumido).
-\begin{lstlisting}[style=sql]
-CREATE TRIGGER trg_detalle_venta_validar
-BEFORE INSERT ON detalle_venta FOR EACH ROW
-BEGIN
-  DECLARE v_msg VARCHAR(128);
-  SET v_msg = (
-    SELECT CONCAT('Stock insuficiente de ', i.nombre, ...)
-      FROM receta r
-      JOIN receta_ingrediente ri    ON ri.id_receta     = r.id_receta
-      JOIN inventario_ingrediente i ON i.id_ingrediente = ri.id_ingrediente
-     WHERE r.id_producto = NEW.id_producto
-       AND (i.disponible = FALSE
-            OR i.stock_actual < ri.cantidad_requerida * NEW.cantidad)
-     LIMIT 1);
-  IF v_msg IS NOT NULL THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-  END IF;
-END
-\end{lstlisting}
+
 
 \subsection{Procedimientos almacenados}
 Cada operación que cambia el inventario es una sola transacción: si cualquier paso falla (incluido un trigger), el manejador \texttt{EXIT HANDLER FOR SQLEXCEPTION} hace \texttt{ROLLBACK} de todo y reenvía el error con \texttt{RESIGNAL}. Los renglones de ventas y compras se reciben como un arreglo JSON que se recorre con \texttt{JSON\_TABLE}.
@@ -691,9 +647,9 @@ Cada operación que cambia el inventario es una sola transacción: si cualquier 
 \small
 \renewcommand{\arraystretch}{1.25}
 \caption{Procedimientos almacenados}
-\begin{tabularx}{\textwidth}{>{\footnotesize\ttfamily\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{6.4cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Procedimiento}} & \textbf{Descripción} \\
+\textrm{\textbf{Procedimiento}} & \textbf{Descripción} \\
 \midrule
 sp\_validar\_empleado(id) & Verifica que el empleado exista, esté activo y no esté eliminado. \\
 sp\_registrar\_venta(id\_empleado, items) & Crea la venta e inserta sus renglones; los triggers validan, descuentan y totalizan. Devuelve el id y el total. \\
@@ -705,12 +661,6 @@ sp\_eliminar\_empleado(id) & Borra al empleado; si tiene historial (error 1451) 
 \end{tabularx}
 \end{table}
 
-Ejemplo de llamada:
-\begin{lstlisting}[style=sql]
-CALL sp_registrar_venta(2, '[{"id_producto": 1, "cantidad": 2},
-                             {"id_producto": 7, "cantidad": 1}]');
-\end{lstlisting}
-
 \subsection{Vistas}
 \begin{table}[H]
 \centering
@@ -719,7 +669,7 @@ CALL sp_registrar_venta(2, '[{"id_producto": 1, "cantidad": 2},
 \caption{Vistas para consultas y reportes}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Vista}} & \textbf{Uso} \\
+\textrm{\textbf{Vista}} & \textbf{Uso} \\
 \midrule
 v\_costo\_producto & Costo de producción, margen y porcentaje de margen de cada producto. \\
 v\_valor\_inventario & Valor de las existencias de cada ingrediente (stock por costo). \\
@@ -739,7 +689,7 @@ v\_productos\_mas\_vendidos & Unidades e ingresos por producto. \\
 \caption{Usuarios del motor y sus permisos}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textsf{\textbf{Usuario}} & \textbf{Permisos} \\
+\textrm{\textbf{Usuario}} & \textbf{Permisos} \\
 \midrule
 fs\_login & Solo \texttt{SELECT} sobre las columnas de \texttt{empleado} necesarias para el inicio de sesión y sobre \texttt{rol}. \\
 fs\_admin & \texttt{SELECT}, \texttt{INSERT}, \texttt{UPDATE}, \texttt{DELETE} y \texttt{EXECUTE} sobre toda la base. \\
@@ -752,6 +702,6 @@ fs\_auxiliar & \texttt{SELECT} sobre inventario, movimientos, alertas, proveedor
 Como los procedimientos y triggers se ejecutan con los privilegios de quien los creó (\texttt{SQL SECURITY DEFINER}), el cajero puede descontar inventario al vender aunque no tenga permiso de \texttt{UPDATE} sobre \texttt{inventario\_ingrediente}. Si intenta hacerlo directamente, MySQL responde con el error 1142 (\textit{command denied}).
 
 \subsection{Seguridad de las contraseñas}
-Las contraseñas de los empleados se guardan como hash \texttt{scrypt} generado con Werkzeug, nunca en texto plano. Las contraseñas de los usuarios de MySQL de la aplicación están en el archivo \texttt{.env}, que no se sube al repositorio.
+Las contraseñas de los empleados se guardan como hash \texttt{scrypt}, nunca en texto plano. Las contraseñas de los usuarios de MySQL de la aplicación están en el archivo \texttt{.env}.
 
 \end{document}
