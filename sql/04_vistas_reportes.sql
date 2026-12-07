@@ -66,22 +66,22 @@ SELECT v.id_venta,
        DATE(v.fecha_hora) AS fecha,
        e.nombre           AS empleado,
        dv.id_producto,
-       p.nombre           AS producto,
+       COALESCE(p.nombre, '(producto eliminado)') AS producto,
        dv.cantidad,
        dv.precio_unitario,
        dv.subtotal
   FROM venta v
   JOIN empleado e       ON e.id_empleado = v.id_empleado
   JOIN detalle_venta dv ON dv.id_venta   = v.id_venta
-  JOIN producto p       ON p.id_producto = dv.id_producto;
+  LEFT JOIN producto p  ON p.id_producto = dv.id_producto;   -- la venta se conserva aunque el producto se elimine
 
 -- Productos más vendidos (histórico)
 CREATE VIEW v_productos_mas_vendidos AS
 SELECT dv.id_producto,
-       p.nombre,
+       COALESCE(p.nombre, '(producto eliminado)') AS nombre,
        SUM(dv.cantidad) AS unidades,
        SUM(dv.subtotal) AS ingresos
   FROM detalle_venta dv
-  JOIN producto p ON p.id_producto = dv.id_producto
+  LEFT JOIN producto p ON p.id_producto = dv.id_producto
  GROUP BY dv.id_producto, p.nombre
  ORDER BY unidades DESC;

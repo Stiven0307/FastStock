@@ -49,12 +49,10 @@
         {% if puede('administrador') %}
           <td class="text-end text-nowrap">
             <a class="btn btn-sm btn-light border" title="Editar producto y receta" href="{{ url_for('productos.editar', id_producto=p.id_producto) }}"><i class="bi bi-pencil"></i></a>
-            {% if recetas.get(p.id_producto) %}
-              <form class="d-inline" method="post" action="{{ url_for('productos.eliminar_receta', id_producto=p.id_producto) }}"
-                    data-confirmar="¿Eliminar la receta de {{ p.nombre }}? El producto no se podrá vender hasta que tenga una nueva.">
-                <button class="btn btn-sm btn-light border text-danger" title="Eliminar receta"><i class="bi bi-trash"></i></button>
-              </form>
-            {% endif %}
+            <form class="d-inline" method="post" action="{{ url_for('productos.eliminar_receta', id_producto=p.id_producto) }}"
+                  data-confirmar="¿Eliminar definitivamente la receta de {{ p.nombre }}? Se borra del menú y de la caja; las ventas anteriores se conservan.">
+              <button class="btn btn-sm btn-light border text-danger" title="Eliminar receta"><i class="bi bi-trash"></i></button>
+            </form>
           </td>
         {% endif %}
       </tr>

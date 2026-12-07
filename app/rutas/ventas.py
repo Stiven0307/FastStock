@@ -70,8 +70,9 @@ def detalle(id_venta):
         return redirect(url_for("ventas.lista"))
 
     renglones = db.consultar(
-        """SELECT dv.id_detalle, p.nombre AS producto, dv.cantidad, dv.precio_unitario, dv.subtotal
-             FROM detalle_venta dv JOIN producto p ON p.id_producto = dv.id_producto
+        """SELECT dv.id_detalle, COALESCE(p.nombre, '(producto eliminado)') AS producto,
+                  dv.cantidad, dv.precio_unitario, dv.subtotal
+             FROM detalle_venta dv LEFT JOIN producto p ON p.id_producto = dv.id_producto
             WHERE dv.id_venta = %s ORDER BY dv.id_detalle""",
         (id_venta,),
     )

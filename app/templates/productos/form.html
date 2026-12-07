@@ -57,10 +57,10 @@
   </div>
 </form>
 
-{% if producto and receta %}
+{% if producto %}
   {# Formulario aparte: no se pueden anidar formularios en HTML #}
   <form class="mt-3" method="post" action="{{ url_for('productos.eliminar_receta', id_producto=producto.id_producto) }}"
-        data-confirmar="¿Eliminar la receta de {{ producto.nombre }}? El producto no se podrá vender hasta que tenga una nueva.">
+        data-confirmar="¿Eliminar definitivamente la receta de {{ producto.nombre }}? Se borra del menú y de la caja; las ventas anteriores se conservan.">
     <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Eliminar receta</button>
   </form>
 {% endif %}

@@ -144,7 +144,15 @@ def editar(id_producto):
 @bp.route("/<int:id_producto>/eliminar-receta", methods=["POST"])
 @rol_requerido(ADMIN)
 def eliminar_receta(id_producto):
-    # ON DELETE CASCADE en receta_ingrediente borra también sus ingredientes
-    db.ejecutar("DELETE FROM receta WHERE id_producto = %s", (id_producto,))
-    flash("Receta eliminada. El producto no se podrá vender hasta que le definas una receta nueva.", "warning")
+    # Se borra el producto completo de la base de datos. Las llaves foráneas hacen el resto:
+    #   receta y receta_ingrediente -> ON DELETE CASCADE (se borran con él)
+    #   detalle_venta               -> ON DELETE SET NULL (las ventas se conservan
+    #                                  y lo muestran como "(producto eliminado)")
+    producto = db.consultar_uno("SELECT nombre FROM producto WHERE id_producto = %s", (id_producto,))
+    if producto is None:
+        flash("Ese producto no existe.", "warning")
+        return redirect(url_for("productos.lista"))
+    db.ejecutar("DELETE FROM producto WHERE id_producto = %s", (id_producto,))
+    flash(f"Receta de «{producto['nombre']}» eliminada definitivamente. "
+          "Las ventas anteriores se conservan en el historial.", "success")
     return redirect(url_for("productos.lista"))

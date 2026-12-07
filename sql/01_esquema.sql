@@ -4,11 +4,13 @@
 -- llaves primarias id_<tabla>, llaves foráneas con el mismo nombre que
 -- la llave que referencian. Restricciones nombradas: ck_, uq_, fk_, ix_.
 --
--- Borrado de ingredientes y proveedores: se eliminan DE VERDAD (DELETE).
+-- Borrado de ingredientes, proveedores y recetas: se eliminan DE VERDAD (DELETE).
+-- Eliminar una receta borra el producto completo (producto + receta).
 -- Las llaves foráneas deciden qué pasa con lo que los referencia:
 --   CASCADE  -> se borra con él (renglón de receta, alertas, lo que vende)
 --   SET NULL -> el historial se conserva y queda sin el dato (compras y
---               movimientos muestran "(eliminado)")
+--               movimientos muestran "(eliminado)"; las ventas muestran
+--               "(producto eliminado)")
 -- =====================================================================
 SET NAMES utf8mb4;
 
@@ -85,7 +87,7 @@ CREATE TABLE receta (
   descripcion  VARCHAR(255) NULL,
   CONSTRAINT pk_receta PRIMARY KEY (id_receta),
   CONSTRAINT uq_receta_producto UNIQUE (id_producto),
-  CONSTRAINT fk_receta_producto FOREIGN KEY (id_producto) REFERENCES producto (id_producto)
+  CONSTRAINT fk_receta_producto FOREIGN KEY (id_producto) REFERENCES producto (id_producto) ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
 -- Se_usa_en (INVENTARIO_INGREDIENTE - RECETA, N:M) con atributo cantidad_requerida
@@ -119,13 +121,13 @@ CREATE TABLE venta (
 CREATE TABLE detalle_venta (
   id_venta         INT UNSIGNED      NOT NULL,
   id_detalle       SMALLINT UNSIGNED NOT NULL,
-  id_producto      INT UNSIGNED      NOT NULL,           -- Vende
+  id_producto      INT UNSIGNED      NULL,               -- Vende (NULL si el producto se eliminó)
   cantidad         INT UNSIGNED      NOT NULL,
   precio_unitario  DECIMAL(12,2)     NOT NULL,           -- precio vigente al momento de la venta (RF-BN5)
   subtotal         DECIMAL(14,2) GENERATED ALWAYS AS (cantidad * precio_unitario) STORED,
   CONSTRAINT pk_detalle_venta PRIMARY KEY (id_venta, id_detalle),
   CONSTRAINT fk_dv_venta    FOREIGN KEY (id_venta)    REFERENCES venta (id_venta),
-  CONSTRAINT fk_dv_producto FOREIGN KEY (id_producto) REFERENCES producto (id_producto),
+  CONSTRAINT fk_dv_producto FOREIGN KEY (id_producto) REFERENCES producto (id_producto) ON DELETE SET NULL,
   CONSTRAINT ck_dv_cantidad CHECK (cantidad > 0),
   CONSTRAINT ck_dv_precio   CHECK (precio_unitario >= 0)
 ) ENGINE = InnoDB;
